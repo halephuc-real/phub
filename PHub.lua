@@ -1598,6 +1598,7 @@ getgenv().PHubStage = "building UI library"
 local DisableAnimation = game.Players.LocalPlayer.PlayerGui:FindFirstChild("TouchGui")
 local PHUB_LOGO_ID = "93558519129862"
 local PHUB_LOGO_PATH = [[C:\Users\Lusquen\Pictures\phx.png]]
+local PHUB_LOGO_URL = "https://raw.githubusercontent.com/halephuc-real/phub/refs/heads/main/phx.png"
 local PHUB_LOGO_IMAGE = "rbxthumb://type=Asset&id=" .. PHUB_LOGO_ID .. "&w=150&h=150"
 local T1UIColor = {
 	["Border Color"] = Color3.fromRGB(76, 203, 239),
@@ -1720,6 +1721,7 @@ UICornerBtnHide.Parent = btnHideFrame
 UICornerBtnHide.CornerRadius = UDim.new(1, 0)
 Library.ToggleUI = function()
 	getgenv().UIToggled = not getgenv().UIToggled
+	btnHide.Visible = not getgenv().UIToggled
 	local sizeXY = getgenv().UIToggled and 46 or 42
 	TweenService:Create(imgHide, TweenInfo.new(DisableAnimation and 0 or 0.25), {
 		Size = UDim2.new(0, sizeXY, 0, sizeXY),
@@ -1974,7 +1976,16 @@ function Library:CreateWindow(Setting)
 	Main.BackgroundTransparency = 1.000
 	Main.Position = UDim2.new(0.5, 0, 0.5, 0)
 	Main.AnchorPoint = Vector2.new(0.5, 0.5)
-	Main.Size = UDim2.new(0.96, 0, 0.94, 0)
+	Main.Size = UDim2.new(0, 760, 0, 570)
+	local viewportScale = Instance.new("UIScale")
+	viewportScale.Parent = Main
+	local function fitViewport()
+		local camera = workspace.CurrentCamera
+		local size = camera and camera.ViewportSize or Vector2.new(760, 570)
+		viewportScale.Scale = math.clamp(math.min((size.X - 8) / 760, (size.Y - 8) / 570), 0.45, 1)
+	end
+	fitViewport()
+	if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitViewport) end
 	makeDraggable(Main, Main)
 	maingui.Name = "maingui"
 	maingui.Parent = Main
@@ -1996,22 +2007,22 @@ function Library:CreateWindow(Setting)
 	MainContainer.Parent = Main
 	MainContainer.BackgroundColor3 = getgenv().UIColor["Background Main Color"]
 	MainContainer.Size = UDim2.new(1, 0, 1, 0)
-	MainContainer.BackgroundTransparency = 0.16
+	MainContainer.BackgroundTransparency = 0.10
 	local uistr = Instance.new("UIStroke", MainContainer)
 	uistr.Thickness = 1.5
 	uistr.Color = Color3.fromRGB(101, 120, 133)
 	local uigradient = Instance.new("UIGradient", MainContainer)
 	uigradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(91, 116, 132)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(56, 72, 84)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(38, 51, 63)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(49, 52, 57)),
 	})
 	uigradient.Rotation = 90
 	uigradient.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.92),
-		NumberSequenceKeypoint.new(1, 0.92),
+		NumberSequenceKeypoint.new(0, 0.10),
+		NumberSequenceKeypoint.new(1, 0.18),
 	})
 	getgenv().ReadyForGuiLoaded = true
-	MainCorner.CornerRadius = UDim.new(0, 17)
+	MainCorner.CornerRadius = UDim.new(0, 11)
 	MainCorner.Name = "MainCorner"
 	MainCorner.Parent = MainContainer
 	Concacontainer.Name = "Concacontainer"
@@ -2019,8 +2030,8 @@ function Library:CreateWindow(Setting)
 	Concacontainer.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	Concacontainer.BackgroundTransparency = 1.000
 	Concacontainer.ClipsDescendants = true
-	Concacontainer.Position = UDim2.new(0, 0, 0, 72)
-	Concacontainer.Size = UDim2.new(1, 0, 1, -72)
+	Concacontainer.Position = UDim2.new(0, 0, 0, 66)
+	Concacontainer.Size = UDim2.new(1, 0, 1, -66)
 	Concacmain.Name = "Concacmain"
 	Concacmain.Parent = Concacontainer
 	Concacmain.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -2031,7 +2042,7 @@ function Library:CreateWindow(Setting)
 	TopMain.Parent = MainContainer
 	TopMain.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	TopMain.BackgroundTransparency = 1.000
-	TopMain.Size = UDim2.new(1, 0, 0, 72)
+	TopMain.Size = UDim2.new(1, 0, 0, 66)
 	local TopStroke = Instance.new("Frame", TopMain)
 	TopStroke.Name = "TopStroke"
 	TopStroke.BackgroundColor3 = Color3.fromRGB(101, 120, 133)
@@ -2043,8 +2054,8 @@ function Library:CreateWindow(Setting)
 	Ruafimg.Parent = TopMain
 	Ruafimg.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	Ruafimg.BackgroundTransparency = 1.000
-	Ruafimg.Position = UDim2.new(0, 28, 0.5, -17)
-	Ruafimg.Size = UDim2.new(0, 34, 0, 34)
+	Ruafimg.Position = UDim2.new(0, 20, 0.5, -11)
+	Ruafimg.Size = UDim2.new(0, 22, 0, 22)
 	Ruafimg.Image = getgenv().UIColor["Logo Image"]
 	Ruafimg.ScaleType = Enum.ScaleType.Crop
 	Instance.new("UICorner", Ruafimg).CornerRadius = UDim.new(1, 0)
@@ -2052,11 +2063,11 @@ function Library:CreateWindow(Setting)
 	TextLabelMain.Parent = TopMain
 	TextLabelMain.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 	TextLabelMain.BackgroundTransparency = 1.000
-	TextLabelMain.Position = UDim2.new(0, 76, 0, 0)
-	TextLabelMain.Size = UDim2.new(1, -215, 1, 0)
+	TextLabelMain.Position = UDim2.new(0, 50, 0, 0)
+	TextLabelMain.Size = UDim2.new(1, -160, 1, 0)
 	TextLabelMain.Font = Enum.Font.Gotham
 	TextLabelMain.RichText = true
-	TextLabelMain.TextSize = 23
+	TextLabelMain.TextSize = 16
 	TextLabelMain.TextWrapped = true
 	TextLabelMain.TextXAlignment = Enum.TextXAlignment.Left
 	TextLabelMain.TextColor3 = getgenv().UIColor["GUI Text Color"]
@@ -2070,28 +2081,28 @@ function Library:CreateWindow(Setting)
         button.Parent = TopMain
         button.AnchorPoint = Vector2.new(1, 0.5)
         button.Position = UDim2.new(1, rightOffset, 0.5, 0)
-        button.Size = UDim2.new(0, 56, 0, 52)
+        button.Size = UDim2.new(0, 38, 0, 36)
         button.BackgroundTransparency = 1
         button.Font = Enum.Font.Gotham
         button.Text = symbol
-        button.TextSize = 31
+		button.TextSize = 20
         button.TextColor3 = getgenv().UIColor["GUI Text Color"]
         button.MouseButton1Click:Connect(onClick)
     end
     local standardSize = Main.Size
     local maximized = false
-    headerButton("—", -135, function() Library.ToggleUI() end)
-    headerButton("□", -76, function()
+    headerButton("—", -97, function() Library.ToggleUI() end)
+    headerButton("□", -56, function()
         maximized = not maximized
         Main.Size = maximized and UDim2.new(1, -4, 1, -4) or standardSize
     end)
-    headerButton("×", -17, function() Library.DestroyUI() end)
+    headerButton("×", -15, function() Library.DestroyUI() end)
 	PageControl.Name = "Background1"
 	PageControl.Parent = Concacmain
 	PageControl.Position = UDim2.new(0, 0, 0, 0)
-	PageControl.Size = UDim2.new(0.33, 0, 1, 0)
+	PageControl.Size = UDim2.new(0.35, 0, 1, 0)
 	PageControl.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
-	PageControl.BackgroundTransparency = 0.38
+	PageControl.BackgroundTransparency = 0.18
 	local pageControlStroke = Instance.new("UIStroke", PageControl)
 	pageControlStroke.Color = Color3.fromRGB(101, 120, 133)
 	pageControlStroke.Thickness = 1
@@ -2115,8 +2126,8 @@ function Library:CreateWindow(Setting)
 	ControlList.BackgroundTransparency = 1.000
 	ControlList.BorderColor3 = Color3.fromRGB(20, 20, 20)
 	ControlList.BorderSizePixel = 0
-	ControlList.Position = UDim2.new(0, 17, 0, 36)
-	ControlList.Size = UDim2.new(1, -25, 1, -42)
+	ControlList.Position = UDim2.new(0, 18, 0, 30)
+	ControlList.Size = UDim2.new(1, -24, 1, -36)
 	ControlList.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
 	ControlList.CanvasSize = UDim2.new(0, 0, 0, 0)
 	ControlList.ScrollBarThickness = 5
@@ -2142,6 +2153,7 @@ function Library:CreateWindow(Setting)
 	local SearchBox = Instance.new("TextBox")
 	PageSearch.Name = "PageSearch"
 	PageSearch.Parent = PageControl
+	PageSearch.Visible = false
 	PageSearch.AnchorPoint = Vector2.new(1, 0)
 	PageSearch.BackgroundColor3 = Color3.fromRGB(57, 68, 78)
 	PageSearch.Position = UDim2.new(1, -15, 0, 5)
@@ -2183,8 +2195,8 @@ function Library:CreateWindow(Setting)
 	MainPage.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 	MainPage.BackgroundTransparency = 1.000
 	MainPage.ClipsDescendants = true
-	MainPage.Position = UDim2.new(0.33, 8, 0, 0)
-	MainPage.Size = UDim2.new(0.67, -16, 1, 0)
+	MainPage.Position = UDim2.new(0.35, 0, 0, 0)
+	MainPage.Size = UDim2.new(0.65, -12, 1, 0)
 	UIPage.Name = "UIPage"
 	UIPage.Parent = MainPage
 	UIPage.FillDirection = Enum.FillDirection.Vertical
@@ -2294,7 +2306,7 @@ function Library:CreateWindow(Setting)
 		PageName.Parent = ControlList
 		PageName.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 		PageName.BackgroundTransparency = 1.000
-		PageName.Size = UDim2.new(1, -10, 0, 67)
+		PageName.Size = UDim2.new(1, -10, 0, 48)
 		PageName.LayoutOrder = LayoutOrderBut
 		Frame.Parent = PageName
 		Frame.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
@@ -2326,15 +2338,16 @@ function Library:CreateWindow(Setting)
 		TabTitleContainer.Parent = Frame
 		TabTitleContainer.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 		TabTitleContainer.BackgroundTransparency = 1.000
-		TabTitleContainer.Position = UDim2.new(0, 50, 0, 0)
-		TabTitleContainer.Size = UDim2.new(1, -50, 1, 0)
+		TabTitleContainer.Position = UDim2.new(0, 48, 0, 0)
+		TabTitleContainer.Size = UDim2.new(1, -48, 1, 0)
 		TabTitle.Name = "GUITextColor"
 		TabTitle.Parent = TabTitleContainer
 		TabTitle.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 		TabTitle.BackgroundTransparency = 1.000
 		TabTitle.Size = UDim2.new(1, 0, 1, 0)
 		TabTitle.Font = Enum.Font.Gotham
-		TabTitle.Text = Page_Name
+		local displayNames = { ["Info And Status"] = "Status", ["Farming"] = "Main", ["Mirage And Race"] = "Race" }
+		TabTitle.Text = displayNames[Page_Name] or Page_Name
 		local iconByPage = {
             ["Info And Status"] = "◧", ["Farming"] = "</>",
             ["Setting"] = "⚙", ["Fishing"] = "◈",
@@ -2348,14 +2361,14 @@ function Library:CreateWindow(Setting)
         tabIcon.Name = "TabIcon"
         tabIcon.Parent = Frame
         tabIcon.BackgroundTransparency = 1
-        tabIcon.Position = UDim2.new(0, 16, 0, 0)
-        tabIcon.Size = UDim2.new(0, 30, 1, 0)
+        tabIcon.Position = UDim2.new(0, 15, 0, 0)
+        tabIcon.Size = UDim2.new(0, 27, 1, 0)
         tabIcon.Font = Enum.Font.GothamBold
-        tabIcon.TextSize = 23
+        tabIcon.TextSize = 20
         tabIcon.TextColor3 = getgenv().UIColor["GUI Text Color"]
         tabIcon.Text = iconByPage[Page_Name] or "◈"
 		TabTitle.TextColor3 = Color3.fromRGB(230, 230, 230)
-		TabTitle.TextSize = 21
+		TabTitle.TextSize = 15
 		TabTitle.TextXAlignment = Enum.TextXAlignment.Left
 		TabTitle.TextColor3 = getgenv().UIColor["GUI Text Color"]
 		PageButton.Name = "PageButton"
@@ -2387,11 +2400,11 @@ function Library:CreateWindow(Setting)
 		PageTitle.Parent = PageContainer
 		PageTitle.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 		PageTitle.BackgroundTransparency = 1.000
-		PageTitle.Position = UDim2.new(0, 12, 0, 4)
-		PageTitle.Size = UDim2.new(1, -24, 0, 88)
+		PageTitle.Position = UDim2.new(0, 4, 0, 8)
+		PageTitle.Size = UDim2.new(1, -12, 0, 62)
 		PageTitle.Font = Enum.Font.GothamBold
-		PageTitle.Text = Page_Title
-		PageTitle.TextSize = 46
+		PageTitle.Text = displayNames[Page_Title] or Page_Title
+		PageTitle.TextSize = 36
 		PageTitle.TextXAlignment = Enum.TextXAlignment.Left
 		PageTitle.TextColor3 = getgenv().UIColor["GUI Text Color"]
 		PageList.Name = "PageList"
@@ -2401,8 +2414,8 @@ function Library:CreateWindow(Setting)
 		PageList.BackgroundTransparency = 1.000
 		PageList.BorderColor3 = Color3.fromRGB(20, 20, 20)
 		PageList.BorderSizePixel = 0
-		PageList.Position = UDim2.new(0, 12, 0, 96)
-		PageList.Size = UDim2.new(1, -24, 1, -104)
+		PageList.Position = UDim2.new(0, 4, 0, 76)
+		PageList.Size = UDim2.new(1, -14, 1, -82)
 		PageList.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
 		PageList.ScrollBarThickness = 5
 		PageList.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
@@ -2421,6 +2434,7 @@ function Library:CreateWindow(Setting)
 		local SearchBox = Instance.new("TextBox")
 		PageSearch.Name = "Page Search"
 		PageSearch.Parent = PageContainer
+		PageSearch.Visible = false
 		PageSearch.AnchorPoint = Vector2.new(1, 0)
 		PageSearch.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
 		PageSearch.Position = UDim2.new(1, -12, 0, 16)
@@ -2506,7 +2520,7 @@ function Library:CreateWindow(Setting)
 				if i == 2 then v.Frame.Line.PageInLine.BackgroundTransparency = 0 end
 			end
 		end
-		PageButton.MouseButton1Click:Connect(function()
+		local function selectPage()
 			if tostring(UIPage.CurrentPage) == PageContainer.Name then return end
 			for i, v in pairs(MainPage:GetChildren()) do
 				if not (v:IsA("UIPageLayout")) and not (v:IsA("UICorner")) then v.Visible = false end
@@ -2534,7 +2548,9 @@ function Library:CreateWindow(Setting)
 					end
 				end
 			end
-		end)
+		end
+		PageButton.MouseButton1Click:Connect(selectPage)
+		if Page_Name == "Raid & Fruit" then task.defer(selectPage) end
 		local pageFunction = {}
 		function pageFunction:AddSection(Section_Name, Toggleable, SectionGap, SectionColor)
 			local Toggleable = Toggleable or false
@@ -2549,7 +2565,7 @@ function Library:CreateWindow(Setting)
 			Section.Parent = PageList
 			Section.Size = UDim2.new(1, -5, 0, 30)
 			Section.BackgroundColor3 = Color3.fromRGB(65, 76, 86)
-			Section.BackgroundTransparency = 0.55
+			Section.BackgroundTransparency = 0.18
 			Section.ClipsDescendants = true
 			local sectionStroke = Instance.new("UIStroke", Section)
 			sectionStroke.Color = Color3.fromRGB(101, 120, 133)
@@ -2578,7 +2594,10 @@ function Library:CreateWindow(Setting)
 			Sectiontitle.Size = UDim2.new(1, 0, 1, 0)
 			Sectiontitle.Font = Enum.Font.GothamBold
 			Sectiontitle.Text = Section_Name
-			Sectiontitle.TextSize = 16
+			Sectiontitle.TextSize = 17
+			Sectiontitle.Position = UDim2.new(0, 15, 0, 0)
+			Sectiontitle.Size = UDim2.new(1, -30, 1, 0)
+			Sectiontitle.TextXAlignment = Enum.TextXAlignment.Left
 			Sectiontitle.TextColor3 = getgenv().UIColor["Section Text Color"]
 			Linesec.Name = "Linesec"
 			Linesec.Parent = Topsec
@@ -2587,6 +2606,7 @@ function Library:CreateWindow(Setting)
 			Linesec.Position = UDim2.new(0.5, 0, 1, -2)
 			Linesec.Size = UDim2.new(1, -10, 0, 1)
 			Linesec.BackgroundColor3 = getgenv().UIColor["Section Underline Color"]
+			Linesec.BackgroundTransparency = 1
 			local LineShadow = Instance.new("ImageLabel", Linesec)
 			LineShadow.Name = "LineShadow"
 			LineShadow.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -2596,7 +2616,7 @@ function Library:CreateWindow(Setting)
 			LineShadow.Size = UDim2.new(1, 8, 1, 8)
 			LineShadow.ZIndex = 0
 			LineShadow.Image = "rbxassetid://5028857084"
-			LineShadow.ImageTransparency = 0.6
+			LineShadow.ImageTransparency = 1
 			LineShadow.ImageColor3 = Color3.fromRGB(76, 203, 239)
 			LineShadow.ScaleType = Enum.ScaleType.Slice
 			LineShadow.SliceCenter = Rect.new(24, 24, 276, 276)
@@ -2727,7 +2747,7 @@ function Library:CreateWindow(Setting)
 				TogFrame1.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 				TogFrame1.BackgroundTransparency = 1.000
 				TogFrame1.Position = UDim2.new(0.5, 0, 0.5, 0)
-				TogFrame1.Size = UDim2.new(1, -10, 0, 82)
+				TogFrame1.Size = UDim2.new(1, -10, 0, 64)
 				TogFrame1.AutomaticSize = Enum.AutomaticSize.Y
 				checkbox.Name = "checkbox"
 				checkbox.Parent = TogFrame1
@@ -2735,7 +2755,7 @@ function Library:CreateWindow(Setting)
 				checkbox.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 				checkbox.BackgroundTransparency = 1.000
 				checkbox.Position = UDim2.new(1, -14, 0.5, 0)
-				checkbox.Size = UDim2.new(0, 64, 0, 34)
+				checkbox.Size = UDim2.new(0, 54, 0, 29)
 				checkbox.Image = "rbxassetid://4552505888"
 				checkbox.ImageTransparency = 1
                 checkbox.BackgroundTransparency = 0.35
@@ -2761,7 +2781,7 @@ function Library:CreateWindow(Setting)
 					ToggleDesc.Size = UDim2.new(1, -110, 0, 0)
 					ToggleDesc.Font = Enum.Font.Gotham
 					ToggleDesc.Text = Desc
-					ToggleDesc.TextSize = 15
+					ToggleDesc.TextSize = 14
 					ToggleDesc.TextWrapped = true
 					ToggleDesc.TextXAlignment = Enum.TextXAlignment.Left
 					ToggleDesc.RichText = true
@@ -2778,7 +2798,7 @@ function Library:CreateWindow(Setting)
 				ToggleTitle.Size = UDim2.new(1, -110, 0, 24)
 				ToggleTitle.Font = Enum.Font.Gotham
 				ToggleTitle.Text = Title
-				ToggleTitle.TextSize = 19
+				ToggleTitle.TextSize = 17
 				ToggleTitle.TextXAlignment = Enum.TextXAlignment.Left
 				ToggleTitle.TextYAlignment = Enum.TextYAlignment.Center
 				ToggleTitle.RichText = true
@@ -2798,7 +2818,7 @@ function Library:CreateWindow(Setting)
 				ToggleButton.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 				ToggleButton.BackgroundTransparency = 1.000
 				ToggleButton.AnchorPoint = Vector2.new(1, 0.5)
-				ToggleButton.Size = UDim2.new(0, 64, 0, 40)
+				ToggleButton.Size = UDim2.new(0, 54, 0, 34)
 				ToggleButton.Position = UDim2.new(1, -14, 0.5, 0)
 				ToggleButton.Font = Enum.Font.SourceSans
 				ToggleButton.Text = ""
@@ -2811,8 +2831,8 @@ function Library:CreateWindow(Setting)
 				ToggleList.VerticalAlignment = Enum.VerticalAlignment.Center
 				ToggleList.Padding = UDim.new(0, 5)
 				local function ChangeStage(val)
-					local csize = UDim2.new(0, 26, 0, 26)
-					local pos = val and UDim2.new(1, -30, 0.5, 0) or UDim2.new(0, 4, 0.5, 0)
+					local csize = UDim2.new(0, 23, 0, 23)
+					local pos = val and UDim2.new(1, -26, 0.5, 0) or UDim2.new(0, 3, 0.5, 0)
 					local apos = Vector2.new(0, 0.5)
 					game.TweenService
 						:Create(check, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
@@ -4608,13 +4628,13 @@ local t15 = {
 	Main = v237:AddTab("Farming"),
 	Settings = v237:AddTab("Setting"),
 	Fish = v237:AddTab("Fishing"),
-	Quests = v237:AddTab("Quest And Item"),
+	Raids = v237:AddTab("Raid & Fruit"),
 	SeaEvent = v237:AddTab("Sea Event"),
 	Race = v237:AddTab("Mirage And Race"),
+	Combat = v237:AddTab("Local Player"),
+	Quests = v237:AddTab("Quest And Item"),
 	Prehistoric = v237:AddTab("Volcano Event"),
 	Esp = v237:AddTab("Stats And Esp"),
-	Raids = v237:AddTab("Raid & Fruit"),
-	Combat = v237:AddTab("Local Player"),
 	Travel = v237:AddTab("Teleport"),
 	Shop = v237:AddTab("Shopping"),
 	Misc = v237:AddTab("Miscellaneous"),
@@ -4626,12 +4646,26 @@ getgenv().PHubStage = "UI enabled"
 task.spawn(function()
 	local assetLoader = getcustomasset or getsynasset
 	if type(assetLoader) ~= "function" then return end
+	local image
 	if type(isfile) == "function" then
 		local checked, exists = pcall(isfile, PHUB_LOGO_PATH)
-		if not checked or not exists then return end
+		if checked and exists then
+			local loaded, localImage = pcall(assetLoader, PHUB_LOGO_PATH)
+			if loaded then image = localImage end
+		end
 	end
-	local loaded, image = pcall(assetLoader, PHUB_LOGO_PATH)
-	if not loaded or type(image) ~= "string" or image == "" then return end
+	if not image and type(writefile) == "function" then
+		local fetched, bytes = pcall(function() return game:HttpGet(PHUB_LOGO_URL) end)
+		if fetched and type(bytes) == "string" and #bytes > 0 then
+			local path = "PHub_phx.png"
+			local saved = pcall(writefile, path, bytes)
+			if saved then
+				local loaded, downloadedImage = pcall(assetLoader, path)
+				if loaded then image = downloadedImage end
+			end
+		end
+	end
+	if type(image) ~= "string" or image == "" then return end
 	getgenv().UIColor["Logo Image"] = image
 	for _, gui in ipairs({ Library_Function.Gui, Library_Function.NotiGui, Library_Function.HideGui }) do
 		for _, item in ipairs(gui:GetDescendants()) do
