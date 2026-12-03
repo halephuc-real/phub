@@ -4934,34 +4934,82 @@ do
 	end)
 end
 GRP_Main_Farming = t15.Main:AddLeftGroupbox("Farming")
+if getgenv().PHubFarmStatusCleanup then getgenv().PHubFarmStatusCleanup() end
+getgenv().PHubFarmStage = "Idle"
+local farmStatusLabel = GRP_Main_Farming:AddLabel("Status: Idle")
+local farmStatusActive = true
+getgenv().PHubFarmStatusCleanup = function() farmStatusActive = false end
+task.spawn(function()
+	local previous
+	while farmStatusActive and task.wait(0.25) do
+		local stage = _G.Level and getgenv().PHubFarmStage or "Idle"
+		if stage ~= previous then
+			farmStatusLabel:SetText("Status: " .. tostring(stage))
+			previous = stage
+		end
+	end
+end)
 GRP_Main_Farming:AddToggle("Auto_Farm_Level", {
 	Text = "Auto Farm Level",
 	Default = false,
 	Callback = function(p63)
 		_G.Level = p63
+		getgenv().PHubFarmStage = p63 and "Checking quest" or "Idle"
 	end,
 })
 do
 	local u286 = false
 	local u287 = false
-	_G.CheckQuestVisible = function(p64)
-		local LocalPlayer = p64 or game.Players.LocalPlayer
-		local Quest = LocalPlayer.PlayerGui:FindFirstChild("Main") and LocalPlayer.PlayerGui.Main:FindFirstChild("Quest")
-		local TrackedQuestFrame = LocalPlayer.PlayerGui:FindFirstChild("TrackedQuestFrame")
-		if Quest and Quest.Visible then
-			local s10 = ""
-			pcall(function() s10 = Quest.Container.QuestTitle.Title.Text end)
-			return true, s10
+	local questSeenUntil = 0
+	local lastQuestTitle = ""
+	local lastQuestText = ""
+	local function readQuestState(localPlayer)
+		local playerGui = (localPlayer or plr):FindFirstChild("PlayerGui")
+		if not playerGui then return false, "", "" end
+		local mainGui = playerGui:FindFirstChild("Main") or playerGui:FindFirstChild("Main (minimal)")
+		local classic = mainGui and mainGui:FindFirstChild("Quest")
+		local tracked = playerGui:FindFirstChild("TrackedQuestFrame")
+		local roots = {}
+		if classic and classic.Visible then table.insert(roots, classic) end
+		if tracked then
+			local enabled = (tracked:IsA("ScreenGui") and tracked.Enabled) or (tracked:IsA("GuiObject") and tracked.Visible)
+			local frame = tracked:FindFirstChild("Frame")
+			if enabled and frame and frame.Visible then table.insert(roots, frame) end
 		end
-		if TrackedQuestFrame then
-			if TrackedQuestFrame.Enabled then
-				local s11 = ""
-				pcall(function() s11 = TrackedQuestFrame.Frame.header.textLabel.Text end)
-				if s11 == "" then pcall(function() s11 = TrackedQuestFrame.Frame.header.textLabel.textLabel.Text end) end
-				return true, s11
+		local title = ""
+		local container = classic and classic.Visible and classic:FindFirstChild("Container")
+		local questTitle = container and container:FindFirstChild("QuestTitle")
+		local classicTitle = questTitle and questTitle:FindFirstChild("Title")
+		local trackedFrame = tracked and tracked:FindFirstChild("Frame")
+		if trackedFrame and not table.find(roots, trackedFrame) then trackedFrame = nil end
+		local trackedHeader = trackedFrame and trackedFrame:FindFirstChild("header")
+		if classicTitle and classicTitle:IsA("TextLabel") then title = classicTitle.Text end
+		if title == "" and trackedHeader then
+			local headerText = trackedHeader:IsA("TextLabel") and trackedHeader or trackedHeader:FindFirstChildWhichIsA("TextLabel", true)
+			if headerText then title = headerText.Text end
+		end
+		local texts = {}
+		for _, root in ipairs(roots) do
+			for _, item in ipairs(root:GetDescendants()) do
+				if (item:IsA("TextLabel") or item:IsA("TextButton") or item:IsA("TextBox")) and item.Text ~= "" then
+					table.insert(texts, item.Text)
+					if title == "" and (item.Name == "Title" or item.Name == "textLabel" or item.Name == "DisplayName") then title = item.Text end
+				end
 			end
 		end
-		return false, ""
+		if title == "" then title = texts[1] or "" end
+		if #texts > 0 then
+			lastQuestTitle = title
+			lastQuestText = table.concat(texts, " | ")
+			questSeenUntil = os.clock() + 1
+			return true, lastQuestTitle, lastQuestText
+		end
+		if os.clock() < questSeenUntil then return true, lastQuestTitle, lastQuestText end
+		return false, "", ""
+	end
+	_G.CheckQuestVisible = function(localPlayer)
+		local visible, title = readQuestState(localPlayer)
+		return visible, title
 	end
 	local function v293()
 		if not plr.Character then return false end
@@ -4972,7 +5020,7 @@ do
 		return (Vector3.new(HumanoidRootPart.Position.X, 0, HumanoidRootPart.Position.Z) - vector3).Magnitude < 4500
 	end
 	local function v296(...)
-		local Main = game.Players.LocalPlayer.PlayerGui:FindFirstChild("Main")
+		local Main = game.Players.LocalPlayer.PlayerGui:FindFirstChild("Main") or game.Players.LocalPlayer.PlayerGui:FindFirstChild("Main (minimal)")
 		if not Main then return nil end
 		local v298 = Main
 		for _, v1 in ipairs({ ... }) do
@@ -4986,43 +5034,16 @@ do
 	end
 	local function v301(...)
 		if select("#", ...) == 1 and select(1, ...) == "Quest" then
-			local Quest = v296("Quest")
-			if Quest and Quest.Visible then return true end
-			local TrackedQuestFrame = game.Players.LocalPlayer.PlayerGui:FindFirstChild("TrackedQuestFrame")
-			if TrackedQuestFrame then
-				local Frame = TrackedQuestFrame:FindFirstChild("Frame")
-				if Frame then return TrackedQuestFrame.Enabled and Frame.Visible end
-			end
-			return false
+			local visible = readQuestState()
+			return visible
 		end
 		local v304 = v296(...)
 		return v304 ~= nil and v304.Visible == true
 	end
-	local function v305()
-		local Quest = v296("Quest", "Container", "QuestTitle", "Title")
-		local MainQuest = v296("Quest")
-		if Quest and MainQuest and MainQuest.Visible and Quest.Text ~= "" then return tostring(Quest.Text) end
-		local TrackedQuestFrame = game.Players.LocalPlayer.PlayerGui:FindFirstChild("TrackedQuestFrame")
-		if TrackedQuestFrame and TrackedQuestFrame.Enabled then
-			local Frame = TrackedQuestFrame:FindFirstChild("Frame")
-			if Frame and Frame.Visible then
-				local header = Frame:FindFirstChild("header")
-				local textLabel = header and header:FindFirstChild("textLabel")
-				if textLabel then
-					if textLabel:IsA("TextLabel") and textLabel.Text ~= "" then return tostring(textLabel.Text) end
-					local nested = textLabel:FindFirstChild("textLabel")
-					if nested and nested:IsA("TextLabel") then return tostring(nested.Text) end
-				end
-			end
-		end
-		return ""
-	end
 	local function v311(p65)
 		if not p65 then return false end
-		if not v301("Quest") then return false end
-		local v312 = v305()
-		if v312 == "" then return false end
-		return string.find(string.lower(v312), string.lower(p65), 1, true) ~= nil
+		local visible, _, questText = readQuestState()
+		return visible and string.find(string.lower(questText), string.lower(p65), 1, true) ~= nil
 	end
 	local function v313(p66, p67, p68)
 		if v311(p68) then return true end
@@ -5049,10 +5070,9 @@ do
 						if not HumanoidRootPart then return end
 						local Value = plr.Data.Level.Value
 						local v323 = v293()
-						v301("Quest")
-						v305()
 						if World3 and Value >= 2600 and not (v323 or u287 or u286) then
 							u287 = true
+							getgenv().PHubFarmStage = "Traveling to submerged island"
 							local cFrame = CFrame.new(-16269.7041, 25.2288494, 1373.65955)
 							local n2 = 0
 							while true do
@@ -5090,6 +5110,7 @@ do
 							u287 = false
 							local v329 = QuestNeta()
 							if not v329 or not v329[1] then
+								getgenv().PHubFarmStage = "Quest data unavailable"
 								task.wait(1)
 								return
 							end
@@ -5103,15 +5124,21 @@ do
 							if not Quest then
 								local v331 = v329[6]
 								if v331 then
+									getgenv().PHubFarmStage = "Moving to quest giver"
 									_tp(v331)
 									task.wait(2)
-									if (HumanoidRootPart.Position - v331.Position).Magnitude <= 10 then v313(v329[3], v329[2], v329[5] or v329[1]) end
+									if (HumanoidRootPart.Position - v331.Position).Magnitude <= 10 then
+										getgenv().PHubFarmStage = "Taking quest"
+										v313(v329[3], v329[2], v329[5] or v329[1])
+									end
 								else
+									getgenv().PHubFarmStage = "Taking quest"
 									v313(v329[3], v329[2], v329[5] or v329[1])
 								end
 								return
 							end
 							local v332 = v329[1]
+							getgenv().PHubFarmStage = "Finding " .. v332
 							local v333 = false
 							local v334, v335, v336 = pairs(workspace.Enemies:GetChildren())
 							local v337 = geniter(v334, v335, v336)
@@ -5134,6 +5161,7 @@ do
 									if not _G.Level or not v339.Parent or not t9.Alive(v339) or not v301("Quest") then break end
 									local targetRoot = v339:FindFirstChild("HumanoidRootPart")
 									if not targetRoot then break end
+									getgenv().PHubFarmStage = "Fighting " .. v339.Name
 									BringEnemy(v339)
 									setCombatTarget(v339)
 									EquipWeapon(_G.SelectWeapon)
@@ -5160,6 +5188,7 @@ do
 									if string.find(v346.Name, v332) then
 										if t9.Alive(v346) then
 											v333 = true
+											getgenv().PHubFarmStage = "Moving to " .. v332
 											_tp(v346.HumanoidRootPart.CFrame * CFrame.new(0, 20, 0))
 											break
 										end
@@ -5167,6 +5196,7 @@ do
 								end
 							end
 							if not v333 then
+								getgenv().PHubFarmStage = "Waiting for " .. v332
 								local v347, v348, v349 = pairs(workspace._WorldOrigin.EnemySpawns:GetChildren())
 								for _, v1 in v347, v348, v349 do
 									if string.find(v1.Name, v332) then
@@ -22135,62 +22165,43 @@ spawn(function()
 	end
 end)
 do
-	GRP_Raids_Fruits_Options:AddDropdown("Select_Fruit_Shop", {
+	local fruitShopDropdown = GRP_Raids_Fruits_Options:AddDropdown("Select_Fruit_Shop", {
 		Text = "Select Fruit Shop",
-		Values = {
-			"Rocket-Rocket",
-			"Spin-Spin",
-			"Blade-Blade",
-			"Spring-Spring",
-			"Bomb-Bomb",
-			"Smoke-Smoke",
-			"Spike-Spike",
-			"Flame-Flame",
-			"Ice-Ice",
-			"Sand-Sand",
-			"Dark-Dark",
-			"Eagle-Eagle",
-			"Diamond-Diamond",
-			"Light-Light",
-			"Rubber-Rubber",
-			"Ghost-Ghost",
-			"Magma-Magma",
-			"Quake-Quake",
-			"Buddha-Buddha",
-			"Love-Love",
-			"Creation-Creation",
-			"Spider-Spider",
-			"Sound-Sound",
-			"Phoenix-Phoenix",
-			"Portal-Portal",
-			"Lightning-Lightning",
-			"Pain-Pain",
-			"Blizzard-Blizzard",
-			"Gravity-Gravity",
-			"T-Rex-T-Rex",
-			"Mammoth-Mammoth",
-			"Dough-Dough",
-			"Shadow-Shadow",
-			"Venom-Venom",
-			"Gas-Gas",
-			"Control-Control",
-			"Spirit-Spirit",
-			"Leopard-Leopard",
-			"Yeti-Yeti",
-			"Kitsune-Kitsune",
-			"Dragon-Dragon",
-		},
+		Values = { "Loading..." },
+		Search = true,
 		Default = 1,
-		Callback = function(p300) getgenv().SelectFruit = p300 end,
+		Callback = function(p300) getgenv().SelectFruit = p300 ~= "Loading..." and p300 or nil end,
 	})
+	task.spawn(function()
+		while true do
+			local ok, result = pcall(function() return replicated.Remotes.CommF_:InvokeServer("GetFruits", false) end)
+			local entries = {}
+			if ok and type(result) == "table" then
+				for _, fruit in pairs(result) do
+					if type(fruit) == "table" and type(fruit.Name) == "string" and fruit.Name ~= "" then
+						table.insert(entries, { name = fruit.Name, price = tonumber(fruit.Price) or math.huge })
+					end
+				end
+			end
+			if #entries > 0 then
+				table.sort(entries, function(a, b) return a.price == b.price and a.name < b.name or a.price < b.price end)
+				local names = {}
+				for _, fruit in ipairs(entries) do table.insert(names, fruit.name) end
+				local selected = getgenv().SelectFruit
+				fruitShopDropdown:GetNewList(names)
+				fruitShopDropdown:SetValue(selected and table.find(names, selected) and selected or names[1])
+				break
+			end
+			task.wait(3)
+		end
+	end)
 end
 GRP_Raids_Fruits_Options:AddToggle("Auto_Buy_Fruit_Shop", { Text = "Auto Buy Fruit Shop", Default = false, Callback = function(p301) getgenv().AutoBuyFruitSniper = p301 end, })
 do
 	spawn(function()
 		pcall(function()
-			while wait() do
-				if getgenv().AutoBuyFruitSniper then
-					game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("GetFruits")
+			while task.wait(2) do
+				if getgenv().AutoBuyFruitSniper and getgenv().SelectFruit then
 					game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("PurchaseRawFruit", getgenv().SelectFruit)
 				end
 			end
@@ -22546,6 +22557,144 @@ do
 			else
 				u1357 = false
 			end
+		end
+	end)
+end
+if World3 then
+	if getgenv().PHubDungeonCleanup then pcall(getgenv().PHubDungeonCleanup) end
+	local dungeonQueue = t15.Raids:AddLeftGroupbox("Dungeon Queue")
+	local difficulty = "Normal"
+	local minPlayers = 2
+	local joinEnabled = false
+	local pickEnabled = false
+	local active = true
+	getgenv().PHubDungeonCleanup = function()
+		joinEnabled = false
+		pickEnabled = false
+		active = false
+	end
+	dungeonQueue:AddDropdown("Dungeon_Difficulty", {
+		Text = "Dungeon Difficulty",
+		Values = { "Normal", "Hard", "Challenge" },
+		Default = "Normal",
+		Callback = function(value) difficulty = value end,
+	})
+	dungeonQueue:AddSlider({
+		Text = "Minimum Players",
+		Min = 1,
+		Max = 4,
+		Default = 2,
+		Rounding = 0,
+		Callback = function(value) minPlayers = math.clamp(tonumber(value) or 2, 1, 4) end,
+	})
+	dungeonQueue:AddToggle("Auto_Join_Dungeon", {
+		Text = "Auto Join Dungeon",
+		Default = false,
+		Callback = function(value) joinEnabled = value end,
+	})
+	task.spawn(function()
+		local lastStart = 0
+		while active and task.wait(0.5) do
+			if joinEnabled then pcall(function()
+				if plr:GetAttribute("ExplorerGUID") then return end
+				local map = workspace:FindFirstChild("Map")
+				local hub = map and map:FindFirstChild("Simulation Hub")
+				local pads = hub and hub:FindFirstChild("Pads")
+				if not pads then return end
+				local owned, available
+				for _, pad in ipairs(pads:GetChildren()) do
+					if pad:GetAttribute("Initiator") == plr.UserId then owned = pad break end
+					if not available and (pad:GetAttribute("NumPlayersOnPad") or 0) == 0 then available = pad end
+				end
+				local pad = owned or available
+				if not pad then return end
+				local part = (pad:IsA("Model") and pad.PrimaryPart) or pad:FindFirstChildWhichIsA("BasePart", true)
+				local root = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+				if not part or not root then return end
+				if (root.Position - part.Position).Magnitude > 8 then
+					_tp(part.CFrame * CFrame.new(0, 4, 0))
+					return
+				end
+				if not owned then return end
+				local menu = plr.PlayerGui:FindFirstChild("DungeonQueueSettingsMenu")
+				local menuOpen = menu and ((menu:IsA("ScreenGui") and menu.Enabled) or (menu:IsA("GuiObject") and menu.Visible))
+				local remote = pad:FindFirstChild("DungeonSettingsChanged")
+				if not menuOpen or not remote then return end
+				if pad:GetAttribute("Difficulty") ~= difficulty then
+					remote:FireServer("Difficulty", difficulty)
+					return
+				end
+				if (pad:GetAttribute("NumPlayersOnPad") or 0) >= minPlayers and os.clock() - lastStart >= 5 then
+					lastStart = os.clock()
+					remote:FireServer("Start")
+				end
+			end) end
+		end
+	end)
+	local cardNames = { "Any" }
+	local shared = replicated:FindFirstChild("DungeonShared")
+	local module = shared and shared:FindFirstChild("ExplorerBuffs")
+	if module then
+		local ok, data = pcall(require, module)
+		if ok and type(data) == "table" and type(data.ExplorerBuffs) == "table" then
+			for _, buff in pairs(data.ExplorerBuffs) do
+				if type(buff) == "table" and type(buff.DisplayName) == "string" then
+					local name = buff.DisplayName:gsub("<.->", "")
+					if name ~= "" and not table.find(cardNames, name) then table.insert(cardNames, name) end
+				end
+			end
+		end
+	end
+	table.sort(cardNames)
+	local priorities = { "Any", "Any", "Any" }
+	for index = 1, 3 do
+		dungeonQueue:AddDropdown("Dungeon_Card_Priority_" .. index, {
+			Text = "Card Priority " .. index,
+			Values = cardNames,
+			Default = "Any",
+			Callback = function(value) priorities[index] = value end,
+		})
+	end
+	dungeonQueue:AddToggle("Auto_Pick_Dungeon_Card", {
+		Text = "Auto Pick Dungeon Card",
+		Default = false,
+		Callback = function(value) pickEnabled = value end,
+	})
+	task.spawn(function()
+		local lastPick = 0
+		while active and task.wait(0.4) do
+			if pickEnabled and os.clock() - lastPick >= 1.5 then pcall(function()
+				local selected, bestRank
+				for _, gui in ipairs(plr.PlayerGui:GetChildren()) do
+					if not gui:IsA("ScreenGui") or gui.Enabled then
+						for _, label in ipairs(gui:GetDescendants()) do
+							if label.Name == "DisplayName" and label:IsA("TextLabel") then
+								local card = label.Parent
+								while card do
+									if card:FindFirstChild("BuffDescription", true) and card:FindFirstChildWhichIsA("TextButton", true) then break end
+									if card == gui then card = nil break end
+									card = card.Parent
+								end
+								local button = card and card:FindFirstChildWhichIsA("TextButton", true)
+								if button and button.Visible and (not card:IsA("GuiObject") or card.Visible) then
+									local name = label.Text:gsub("<.->", "")
+									local rank = 4
+									for index, priority in ipairs(priorities) do
+										if priority == name then rank = index break end
+									end
+									if not bestRank or rank < bestRank then selected, bestRank = button, rank end
+								end
+							end
+						end
+					end
+				end
+				if selected then
+					local center = selected.AbsolutePosition + selected.AbsoluteSize / 2
+					vim1:SendMouseButtonEvent(center.X, center.Y, 0, true, game, 0)
+					vim1:SendMouseButtonEvent(center.X, center.Y, 0, false, game, 0)
+					lastPick = os.clock()
+				end
+			end) end
 		end
 	end)
 end
