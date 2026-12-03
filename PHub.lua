@@ -33,6 +33,13 @@ NPCList = {}
 shouldTween = false
 getgenv().OnFarm = false
 getgenv().AutoMaterial = false
+if getgenv().PHubAttackCleanup then pcall(getgenv().PHubAttackCleanup) end
+local attackConnections = {}
+local attackRunning = true
+getgenv().PHubAttackCleanup = function()
+	attackRunning = false
+	for _, connection in ipairs(attackConnections) do connection:Disconnect() end
+end
 NextIs = false
 senth = false
 senth2 = false
@@ -161,9 +168,26 @@ t9.DistH = function(p8, p9) return (Root.Position - p8:FindFirstChild("HumanoidR
 getgenv().TweenSpeedNear = getgenv().TweenSpeedNear or 180
 getgenv().TweenSpeedFar = getgenv().TweenSpeedFar or 150
 getgenv().FarmDistance = getgenv().FarmDistance or 25
+local activeCombatTarget
+local activeCombatUntil = 0
+local function setCombatTarget(target)
+	activeCombatTarget = target
+	activeCombatUntil = os.clock() + 0.5
+end
+local function getCombatTarget()
+	local target = activeCombatTarget
+	if not _G.Seriality or os.clock() > activeCombatUntil or not target or not target.Parent then return nil end
+	local humanoid = target:FindFirstChildOfClass("Humanoid")
+	local root = target:FindFirstChild("HumanoidRootPart")
+	local character = plr.Character
+	local playerRoot = character and character:FindFirstChild("HumanoidRootPart")
+	if humanoid and humanoid.Health > 0 and root and playerRoot and (root.Position - playerRoot.Position).Magnitude <= 60 then return target end
+	return nil
+end
 do
 	t9.Kill = function(p10, p11)
 		if p10 and p11 then
+			setCombatTarget(p10)
 			if not p10:GetAttribute("Locked") then p10:SetAttribute("Locked", p10.HumanoidRootPart.CFrame) end
 			PosMon = p10:GetAttribute("Locked").Position
 			BringEnemy(p10)
@@ -191,6 +215,7 @@ do
 end
 t9.Kill2 = function(p12, p13)
 	if p12 and p13 then
+		setCombatTarget(p12)
 		if not p12:GetAttribute("Locked") then p12:SetAttribute("Locked", p12.HumanoidRootPart.CFrame) end
 		PosMon = p12:GetAttribute("Locked").Position
 		BringEnemy()
@@ -219,6 +244,7 @@ end
 do
 	t9.KillSea = function(p14, p15)
 		if p14 and p15 then
+			setCombatTarget(p14)
 			if not p14:GetAttribute("Locked") then p14:SetAttribute("Locked", p14.HumanoidRootPart.CFrame) end
 			PosMon = p14:GetAttribute("Locked").Position
 			BringEnemy()
@@ -239,6 +265,7 @@ do
 	t9.Sword = function(p16, p17)
 		if p16 then
 			if p17 then
+				setCombatTarget(p16)
 				if not p16:GetAttribute("Locked") then p16:SetAttribute("Locked", p16.HumanoidRootPart.CFrame) end
 				PosMon = p16:GetAttribute("Locked").Position
 				BringEnemy()
@@ -5079,6 +5106,7 @@ do
 									local targetRoot = v339:FindFirstChild("HumanoidRootPart")
 									if not targetRoot then break end
 									BringEnemy(v339)
+									setCombatTarget(v339)
 									EquipWeapon(_G.SelectWeapon)
 									_tp(targetRoot.CFrame * CFrame.new(0, 10, 0))
 									local tool = Character:FindFirstChildOfClass("Tool")
@@ -23518,6 +23546,8 @@ do
 		return t51
 	end
 	AttackNoCoolDown = function()
+		local target = getCombatTarget()
+		if not target then return end
 		local LocalPlayer4 = game:GetService("Players").LocalPlayer
 		local Character = LocalPlayer4.Character
 		if not Character then return end
@@ -23534,8 +23564,7 @@ do
 			end
 		end
 		if not v1518 then return end
-		local v1525 = v1505(Character, 60)
-		if #v1525 == 0 then return end
+		local v1525 = { target }
 		local ReplicatedStorage4 = game:GetService("ReplicatedStorage")
 		local Modules = ReplicatedStorage4:FindFirstChild("Modules")
 		if not Modules then return end
@@ -23607,14 +23636,16 @@ do
 end
 do
 	task.spawn(function()
-		RunSer.Heartbeat:Connect(function()
+		local lastFastAttack = 0
+		table.insert(attackConnections, RunSer.Heartbeat:Connect(function()
 			pcall(function()
-				if not _G.Seriality then return end
+				local target = getCombatTarget()
+				if not target or os.clock() - lastFastAttack < 0.15 then return end
+				lastFastAttack = os.clock()
 				AttackNoCoolDown()
 				local Tool = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
-				local ToolTip = Tool.ToolTip
-				local v1560 = get_Monster()
-				if ToolTip == "Blox Fruit" and v1560 then
+				local ToolTip = Tool and Tool.ToolTip
+				if ToolTip == "Blox Fruit" then
 					local LeftClickRemote = Tool:FindFirstChild("LeftClickRemote")
 					if LeftClickRemote then
 						Actived()
@@ -23623,7 +23654,7 @@ do
 					end
 				end
 			end)
-		end)
+		end))
 	end)
 end
 local Players2 = game:GetService("Players")
@@ -23641,7 +23672,7 @@ local characters = v1570(Workspace, "Characters")
 local modules = v1570(ReplicatedStorage4, "Modules")
 local net = v1570(modules, "Net")
 local t54 = {
-	Rate = 2e-09,
+	Rate = 0.2,
 	Enabled = true,
 	GetNearbyTargets = function(p364, p365)
 		local Position = p364:GetPivot().Position
@@ -23682,10 +23713,12 @@ t54.GetAllTargets = function(p367)
 	return t58
 end
 t54.ExecuteFastAttack = function()
+	local target = getCombatTarget()
+	if not target then return end
 	local Character = LocalPlayer3.Character
 	if not Character then return end
 	if not Character:FindFirstChildOfClass("Tool") then return end
-	local v1596 = t54.GetAllTargets(Character)
+	local v1596 = { target }
 	if #v1596 < 1 then return end
 	local v1597 = t54.GetTargetParts(v1596)
 	if #v1597 < 1 then return end
@@ -23721,13 +23754,15 @@ end
 v1601()
 local t55 = {
 	Execute = function()
+		local target = getCombatTarget()
+		if not target then return end
 		local Character = LocalPlayer3.Character
 		if not Character then return end
 		local HumanoidRootPart = Character:FindFirstChild("HumanoidRootPart")
 		if not HumanoidRootPart then return end
 		local t59 = {}
-		local function v1610(p368)
-			local children = p368:GetChildren()
+		local function v1610()
+			local children = { target }
 			for i = 1, #children do
 				local v1613 = children[i]
 				local Humanoid = v1613:FindFirstChild("Humanoid")
@@ -23743,8 +23778,7 @@ local t55 = {
 				end
 			end
 		end
-		v1610(enemies)
-		v1610(characters)
+		v1610()
 		local Tool = Character:FindFirstChildOfClass("Tool")
 		if #t59 > 0 and Tool and (Tool:GetAttribute("WeaponType") == "Melee" or Tool:GetAttribute("WeaponType") == "Sword") then
 			local response = modules.Net.seed:InvokeServer()
@@ -23765,11 +23799,17 @@ local t55 = {
 do
 	local function v1627()
 		task.spawn(function()
-			while task.wait(t54.Rate) do
+			while attackRunning and task.wait(t54.Rate) do
+				if not attackRunning then break end
 				t54.ExecuteFastAttack()
 			end
 		end)
-		RunService.Heartbeat:Connect(function() pcall(t55.Execute) end)
+		local lastAttack = 0
+		table.insert(attackConnections, RunService.Heartbeat:Connect(function()
+			if os.clock() - lastAttack < 0.2 then return end
+			lastAttack = os.clock()
+			pcall(t55.Execute)
+		end))
 	end
 	v1627()
 end
