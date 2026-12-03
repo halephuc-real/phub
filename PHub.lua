@@ -1976,13 +1976,13 @@ function Library:CreateWindow(Setting)
 	Main.BackgroundTransparency = 1.000
 	Main.Position = UDim2.new(0.5, 0, 0.5, 0)
 	Main.AnchorPoint = Vector2.new(0.5, 0.5)
-	Main.Size = UDim2.new(0, 760, 0, 570)
+	Main.Size = UDim2.new(0, 760, 0, 575)
 	local viewportScale = Instance.new("UIScale")
 	viewportScale.Parent = Main
 	local function fitViewport()
 		local camera = workspace.CurrentCamera
-		local size = camera and camera.ViewportSize or Vector2.new(760, 570)
-		viewportScale.Scale = math.clamp(math.min((size.X - 8) / 760, (size.Y - 8) / 570), 0.45, 1)
+		local size = camera and camera.ViewportSize or Vector2.new(760, 575)
+		viewportScale.Scale = math.clamp(math.min(0.905, (size.X - 8) / 760, (size.Y - 8) / 575), 0.45, 0.905)
 	end
 	fitViewport()
 	if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitViewport) end
@@ -2005,7 +2005,7 @@ function Library:CreateWindow(Setting)
 	MainContainer = Instance.new("ImageLabel")
 	MainContainer.Name = "MainContainer"
 	MainContainer.Parent = Main
-	MainContainer.BackgroundColor3 = getgenv().UIColor["Background Main Color"]
+	MainContainer.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	MainContainer.Size = UDim2.new(1, 0, 1, 0)
 	MainContainer.BackgroundTransparency = 0.10
 	local uistr = Instance.new("UIStroke", MainContainer)
@@ -2101,7 +2101,7 @@ function Library:CreateWindow(Setting)
 	PageControl.Parent = Concacmain
 	PageControl.Position = UDim2.new(0, 0, 0, 0)
 	PageControl.Size = UDim2.new(0.35, 0, 1, 0)
-	PageControl.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
+	PageControl.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	PageControl.BackgroundTransparency = 0.18
 	local pageControlStroke = Instance.new("UIStroke", PageControl)
 	pageControlStroke.Color = Color3.fromRGB(101, 120, 133)
@@ -2126,7 +2126,7 @@ function Library:CreateWindow(Setting)
 	ControlList.BackgroundTransparency = 1.000
 	ControlList.BorderColor3 = Color3.fromRGB(20, 20, 20)
 	ControlList.BorderSizePixel = 0
-	ControlList.Position = UDim2.new(0, 18, 0, 30)
+	ControlList.Position = UDim2.new(0, 18, 0, 18)
 	ControlList.Size = UDim2.new(1, -24, 1, -36)
 	ControlList.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
 	ControlList.CanvasSize = UDim2.new(0, 0, 0, 0)
@@ -2306,7 +2306,7 @@ function Library:CreateWindow(Setting)
 		PageName.Parent = ControlList
 		PageName.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 		PageName.BackgroundTransparency = 1.000
-		PageName.Size = UDim2.new(1, -10, 0, 48)
+		PageName.Size = UDim2.new(1, -10, 0, 50)
 		PageName.LayoutOrder = LayoutOrderBut
 		Frame.Parent = PageName
 		Frame.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
@@ -2564,7 +2564,7 @@ function Library:CreateWindow(Setting)
 			Section.Name = Section_Name .. "_Dot"
 			Section.Parent = PageList
 			Section.Size = UDim2.new(1, -5, 0, 30)
-			Section.BackgroundColor3 = Color3.fromRGB(65, 76, 86)
+			Section.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 			Section.BackgroundTransparency = 0.18
 			Section.ClipsDescendants = true
 			local sectionStroke = Instance.new("UIStroke", Section)
