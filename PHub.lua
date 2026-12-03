@@ -2386,6 +2386,10 @@ function Library:CreateWindow(Setting)
             ["Stats And Esp"] = "▤", ["Raid & Fruit"] = "♧",
             ["Local Player"] = "♙", ["Teleport"] = "◇",
             ["Shopping"] = "▣", ["Miscellaneous"] = "⋯",
+			["Status"] = "◧", ["Farm"] = "</>",
+			["Events"] = "◇", ["Quests"] = "☷",
+			["Player"] = "♙", ["World"] = "◇",
+			["Settings"] = "⚙",
         }
         local tabIcon = Instance.new("TextLabel")
         tabIcon.Name = "TabIcon"
@@ -4664,21 +4668,29 @@ local v237 = lib:CreateWindow({
 	Image = PHUB_LOGO_IMAGE,
 })
 getgenv().PHubStage = "window created"
+local statusTab = v237:AddTab("Status")
+local farmTab = v237:AddTab("Farm")
+local raidsTab = v237:AddTab("Raid & Fruit")
+local eventsTab = v237:AddTab("Events")
+local questsTab = v237:AddTab("Quests")
+local playerTab = v237:AddTab("Player")
+local worldTab = v237:AddTab("World")
+local settingsTab = v237:AddTab("Settings")
 local t15 = {
-	Info = v237:AddTab("Info And Status"),
-	Main = v237:AddTab("Farming"),
-	Settings = v237:AddTab("Setting"),
-	Fish = v237:AddTab("Fishing"),
-	Raids = v237:AddTab("Raid & Fruit"),
-	SeaEvent = v237:AddTab("Sea Event"),
-	Race = v237:AddTab("Mirage And Race"),
-	Combat = v237:AddTab("Local Player"),
-	Quests = v237:AddTab("Quest And Item"),
-	Prehistoric = v237:AddTab("Volcano Event"),
-	Esp = v237:AddTab("Stats And Esp"),
-	Travel = v237:AddTab("Teleport"),
-	Shop = v237:AddTab("Shopping"),
-	Misc = v237:AddTab("Miscellaneous"),
+	Info = statusTab,
+	Main = farmTab,
+	Fish = farmTab,
+	Raids = raidsTab,
+	SeaEvent = eventsTab,
+	Race = eventsTab,
+	Prehistoric = eventsTab,
+	Quests = questsTab,
+	Combat = playerTab,
+	Esp = playerTab,
+	Travel = worldTab,
+	Shop = worldTab,
+	Settings = settingsTab,
+	Misc = settingsTab,
 }
 getgenv().PHubStage = "tabs created"
 getgenv().ReadyForGuiLoaded = true
