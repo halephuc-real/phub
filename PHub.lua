@@ -33,6 +33,9 @@ NPCList = {}
 shouldTween = false
 getgenv().OnFarm = false
 getgenv().AutoMaterial = false
+_G.AutoHopServer = false
+_G.HopTimer = nil
+getgenv().HopServerAdmin = false
 if getgenv().PHubAttackCleanup then pcall(getgenv().PHubAttackCleanup) end
 local attackConnections = {}
 local attackRunning = true
@@ -7583,41 +7586,6 @@ GRP_Settings_Settings_Configure:AddSlider({
 	end,
 })
 GRP_Settings_Settings_Configure:AddSlider( { Text = "Farm Distance", Min = 3, Max = 50, Default = 25, Rounding = 0, Callback = function(value) getgenv().FarmDistance = math.clamp(tonumber(value) or 25, 3, 50) end, })
-do
-	GRP_Settings_Settings_Configure:AddToggle("Auto_Hop_Server_with_time", {
-		Text = "Auto Hop Server with time",
-		Default = false,
-		Callback = function(p135)
-			_G.AutoHopServer = p135
-			if not p135 then _G.HopTimer = nil end
-		end,
-	})
-end
-do
-	Spawn(function()
-		while Wait(1) do
-			if _G.AutoHopServer then pcall(function()
-				if not _G.HopTimer then _G.HopTimer = tick() end
-				if _G.HopDelay <= tick() - _G.HopTimer then
-					_G.HopTimer = tick()
-					if syn and syn.queue_on_teleport then syn.queue_on_teleport("loadstring(game:HttpGet('https://raw.githubusercontent.com/bloxfruitsnokey/Redz/refs/heads/main/Chest'))()") end
-					game:GetService("TeleportService"):Teleport(game.PlaceId, game.Players.LocalPlayer)
-				end
-			end) end
-		end
-	end)
-end
-	GRP_Settings_Settings_Configure:AddSlider( { Text = "Hop Delay (Minutes)", Min = 5, Max = 120, Default = 30, Rounding = 0, Callback = function(p136) _G.HopDelay = p136 * 60 end, })
-do
-	GRP_Settings_Settings_Configure:AddToggle("Auto_Set_Spawn_Point", {
-		Text = "Auto Set Spawn Point",
-		Default = false,
-		Callback = function(p137)
-			getgenv().Set = p137
-			if p137 then pcall(function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("SetSpawnPoint") end) end
-		end,
-	})
-end
 Boud = true
 GRP_Settings_Settings_Configure:AddToggle("Auto_Turn_on_Buso", { Text = "Auto Turn on Buso", Default = true, Callback = function(p138) Boud = p138 end, })
 do
@@ -7721,54 +7689,6 @@ spawn(function()
 				end
 			end)
 		until not wait(Sec)
-	end
-end)
-GRP_Settings_Settings_Configure:AddToggle("Anti_AFK", {
-	Text = "Anti AFK",
-	Default = true,
-	Callback = function(p147)
-		if p147 then
-			local VirtualUser = game:GetService("VirtualUser")
-			repeat
-				wait()
-			until game:IsLoaded()
-			game:GetService("Players").LocalPlayer.Idled:Connect(function()
-				VirtualUser:Button2Down(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
-				wait(1)
-				VirtualUser:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
-			end)
-		end
-	end,
-})
-	GRP_Settings_Settings_Configure:AddToggle("Auto_Anti_-_Admin_Join_Server", { Text = "Auto Anti - Admin Join Server", Default = true, Callback = function(p148) getgenv().HopServerAdmin = p148 end, })
-spawn(function()
-	while wait() do
-		pcall(function()
-			if getgenv().HopServerAdmin then
-				for _, player in pairs(game.Players:GetPlayers()) do
-					if table.find({
-						"red_game43",
-						"rip_indra",
-						"Axiore",
-						"Polkster",
-						"wenlocktoad",
-						"Daigrock",
-						"toilamvidamme",
-						"oofficialnoobie",
-						"Uzoth",
-						"Azarth",
-						"arlthmetic",
-						"Death_King",
-						"Lunoven",
-						"TheGreateAced",
-						"rip_fud",
-						"drip_mama",
-						"layandikit12",
-						"Hingoi",
-					}, player.Name) then Hop() end
-				end
-			end
-		end)
 	end
 end)
 	GRP_Settings_Settings_Configure:AddToggle("No_Clip", { Text = "No Clip", Default = false, Callback = function(p149) getgenv().NoClip = p149 end, })
@@ -23473,24 +23393,6 @@ GRP_Misc_Graphics_Haki_Stats:AddButton({
 	end,
 })
 GRP_Misc_Configure_God = t15.Misc:AddLeftGroupbox("Configure - God")
-GRP_Misc_Configure_God:AddButton({
-	Text = "Rain Fruits (Client)",
-	Func = function()
-		if ReplicatedStorage3:FindFirstChild("Assets") then
-			if ReplicatedStorage3.Assets:FindFirstChild("Models") then
-				local children = ReplicatedStorage3.Assets.Models:GetChildren()
-				for _, child in pairs(children) do
-					if child:IsA("Model") and child.Name ~= "IceSpikes4" then
-						local clone = child:Clone()
-						clone.Parent = workspace
-						if clone:FindFirstChild("Float") then clone.Float:Destroy() end
-						clone:SetPrimaryPartCFrame(CFrame.new(LocalPlayer2.Character.HumanoidRootPart.Position + Vector3.new(math.random(-50, 50), 100, math.random(-50, 50))))
-					end
-				end
-			end
-		end
-	end,
-})
 GRP_Misc_Configure_God:AddDropdown("Select_Time", {
 	Text = "Select Time",
 	Values = { "Day", "Night" },
