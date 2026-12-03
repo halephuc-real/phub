@@ -1724,11 +1724,11 @@ local btnHide = Instance.new("TextButton", Library_Function.HideGui)
 btnHide.BackgroundTransparency = 1
 btnHide.Text = ""
 btnHide.AnchorPoint = Vector2.new(0, 1)
-btnHide.Size = UDim2.new(0, 50, 0, 50)
-btnHide.Position = UDim2.new(0, 15, 1, -15)
+btnHide.Size = UDim2.new(0, 36, 0, 36)
+btnHide.Position = UDim2.new(0, 12, 1, -12)
 local btnHideFrame = Instance.new("Frame", btnHide)
 btnHideFrame.AnchorPoint = Vector2.new(0, 1)
-btnHideFrame.Size = UDim2.new(0, 50, 0, 50)
+btnHideFrame.Size = UDim2.new(0, 36, 0, 36)
 btnHideFrame.Position = UDim2.new(0, 0, 1, 0)
 btnHideFrame.Name = "dut dit"
 btnHideFrame.BackgroundColor3 = Color3.fromRGB(65, 76, 86)
@@ -1737,7 +1737,7 @@ local imgHide = Instance.new("ImageLabel", btnHide)
 imgHide.AnchorPoint = Vector2.new(0, 0)
 imgHide.Image = getgenv().UIColor["Logo Image"]
 imgHide.BackgroundTransparency = 1
-imgHide.Size = UDim2.new(0, getgenv().UIToggled and 46 or 42, 0, getgenv().UIToggled and 46 or 42)
+imgHide.Size = UDim2.new(0, getgenv().UIToggled and 32 or 30, 0, getgenv().UIToggled and 32 or 30)
 imgHide.AnchorPoint = Vector2.new(0.5, 0.5)
 imgHide.Position = UDim2.new(0.5, 0, 0.5, 0)
 imgHide.ScaleType = Enum.ScaleType.Crop
@@ -1749,7 +1749,7 @@ UICornerBtnHide.CornerRadius = UDim.new(1, 0)
 Library.ToggleUI = function()
 	getgenv().UIToggled = not getgenv().UIToggled
 	btnHide.Visible = not getgenv().UIToggled
-	local sizeXY = getgenv().UIToggled and 46 or 42
+	local sizeXY = getgenv().UIToggled and 32 or 30
 	TweenService:Create(imgHide, TweenInfo.new(DisableAnimation and 0 or 0.25), {
 		Size = UDim2.new(0, sizeXY, 0, sizeXY),
 	}):Play()
@@ -2013,7 +2013,7 @@ function Library:CreateWindow(Setting)
 	end
 	fitViewport()
 	if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitViewport) end
-	makeDraggable(Main, Main)
+	makeDraggable(TopMain, Main)
 	maingui.Name = "maingui"
 	maingui.Parent = Main
 	maingui.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -2157,6 +2157,9 @@ function Library:CreateWindow(Setting)
 	ControlList.Size = UDim2.new(1, -24, 1, -36)
 	ControlList.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
 	ControlList.CanvasSize = UDim2.new(0, 0, 0, 0)
+	ControlList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	ControlList.ScrollingDirection = Enum.ScrollingDirection.Y
+	ControlList.ScrollingEnabled = true
 	ControlList.ScrollBarThickness = 5
 	ControlList.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
 	UIListLayout.Parent = ControlList
@@ -2446,13 +2449,19 @@ function Library:CreateWindow(Setting)
 		PageList.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
 		PageList.ScrollBarThickness = 5
 		PageList.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
+		PageList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		PageList.ScrollingDirection = Enum.ScrollingDirection.Y
 		PageList.ScrollingEnabled = true
 		PageList.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 		Pagelistlayout.Name = "Pagelistlayout"
 		Pagelistlayout.Parent = PageList
 		Pagelistlayout.SortOrder = Enum.SortOrder.LayoutOrder
 		Pagelistlayout.Padding = UDim.new(0, 9)
-		Pagelistlayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() PageList.CanvasSize = UDim2.new(0, 0, 0, Pagelistlayout.AbsoluteContentSize.Y) end)
+		local function updatePageCanvas()
+			PageList.CanvasSize = UDim2.new(0, 0, 0, Pagelistlayout.AbsoluteContentSize.Y + 36)
+		end
+		Pagelistlayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updatePageCanvas)
+		task.defer(updatePageCanvas)
 		local PageSearch = Instance.new("Frame")
 		local PageSearchCorner = Instance.new("UICorner")
 		local SearchFrame = Instance.new("Frame")
@@ -2738,8 +2747,8 @@ function Library:CreateWindow(Setting)
 				SectionGap.Transparency = 1
 			end
 			SectionList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-				if not Toggleable then Section.Size = UDim2.new(1, -5, 0, SectionList.AbsoluteContentSize.Y + 5) end
-				SizeSectionY = SectionList.AbsoluteContentSize.Y + 5
+				if not Toggleable then Section.Size = UDim2.new(1, -5, 0, SectionList.AbsoluteContentSize.Y + 12) end
+				SizeSectionY = SectionList.AbsoluteContentSize.Y + 12
 				if sectionIsVisible then TweenService:Create(Section, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
 					Size = UDim2.new(1, -5, 0, SizeSectionY),
 				}):Play() end
@@ -3475,7 +3484,7 @@ function Library:CreateWindow(Setting)
 				DropdownFrame.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 				DropdownFrame.BackgroundTransparency = 1.000
 				DropdownFrame.Position = UDim2.new(0, 0, 0.473684222, 0)
-				DropdownFrame.Size = UDim2.new(1, 0, 0, 25)
+				DropdownFrame.Size = UDim2.new(1, 0, 0, 34)
 				Dropdownbg.Name = "Background1"
 				Dropdownbg.Parent = DropdownFrame
 				Dropdownbg.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -3484,15 +3493,19 @@ function Library:CreateWindow(Setting)
 				Dropdownbg.ClipsDescendants = true
 				Dropdownbg.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
 				Dropdownbg.BackgroundTransparency = getgenv().UIColor["Background 1 Transparency"]
-				Dropdowncorner.CornerRadius = UDim.new(0, 10)
+				Dropdowncorner.CornerRadius = UDim.new(0, 8)
 				Dropdowncorner.Name = "Dropdowncorner"
 				Dropdowncorner.Parent = Dropdownbg
+				local dropdownStroke = Instance.new("UIStroke", Dropdownbg)
+				dropdownStroke.Color = Color3.fromRGB(108, 128, 141)
+				dropdownStroke.Thickness = 1
+				dropdownStroke.Transparency = 0.45
 				Topdrop.Name = "Background2"
 				Topdrop.Parent = Dropdownbg
-				Topdrop.Size = UDim2.new(1, 0, 0, 25)
+				Topdrop.Size = UDim2.new(1, 0, 0, 34)
 				Topdrop.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
 				Topdrop.BackgroundTransparency = getgenv().UIColor["Background 1 Transparency"]
-				UICorner.CornerRadius = UDim.new(0, 4)
+				UICorner.CornerRadius = UDim.new(0, 8)
 				UICorner.Parent = Topdrop
 				Dropdowntitle.Name = "TextColorPlaceholder"
 				Dropdowntitle.Parent = Topdrop
@@ -3502,7 +3515,7 @@ function Library:CreateWindow(Setting)
 				Dropdowntitle.Size = UDim2.new(1, -40, 1, 0)
 				Dropdowntitle.Font = Enum.Font.Gotham
 				Dropdowntitle.Text = ""
-				Dropdowntitle.TextSize = 18
+				Dropdowntitle.TextSize = 16
 				Dropdowntitle.TextXAlignment = Enum.TextXAlignment.Left
 				Dropdowntitle.ClipsDescendants = true
 				local Sel = Instance.new("StringValue", Dropdowntitle)
@@ -3529,7 +3542,7 @@ function Library:CreateWindow(Setting)
 				ImgDrop.AnchorPoint = Vector2.new(1, 0.5)
 				ImgDrop.BackgroundTransparency = 1.000
 				ImgDrop.BorderColor3 = Color3.fromRGB(20, 20, 20)
-				ImgDrop.Position = UDim2.new(1, -6, 0.5, 0)
+				ImgDrop.Position = UDim2.new(1, -10, 0.5, 0)
 				ImgDrop.Size = UDim2.new(0, 15, 0, 15)
 				ImgDrop.Image = "rbxassetid://6954383209"
 				ImgDrop.ImageColor3 = getgenv().UIColor["Dropdown Icon Color"]
@@ -3537,8 +3550,8 @@ function Library:CreateWindow(Setting)
 				DropdownButton.Parent = Topdrop
 				DropdownButton.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 				DropdownButton.BackgroundTransparency = 1.000
-				DropdownButton.Size = Search and UDim2.new(0, 30, 0, 30) or UDim2.new(1, 0, 1, 0)
-				DropdownButton.Position = Search and UDim2.new(1, -35, 0, 0) or UDim2.new(0, 0, 0, 0)
+				DropdownButton.Size = Search and UDim2.new(0, 34, 0, 34) or UDim2.new(1, 0, 1, 0)
+				DropdownButton.Position = Search and UDim2.new(1, -38, 0, 0) or UDim2.new(0, 0, 0, 0)
 				DropdownButton.Font = Enum.Font.GothamBold
 				DropdownButton.Text = ""
 				DropdownButton.TextColor3 = Color3.fromRGB(230, 230, 230)
@@ -3547,8 +3560,8 @@ function Library:CreateWindow(Setting)
 				Dropdownlisttt.Parent = Dropdownbg
 				Dropdownlisttt.BackgroundTransparency = 1.000
 				Dropdownlisttt.BorderSizePixel = 0
-				Dropdownlisttt.Position = UDim2.new(0, 0, 0, 25)
-				Dropdownlisttt.Size = UDim2.new(1, 0, 0, 25)
+				Dropdownlisttt.Position = UDim2.new(0, 0, 0, 34)
+				Dropdownlisttt.Size = UDim2.new(1, 0, 0, 0)
 				Dropdownlisttt.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 				DropdownScroll.Name = "DropdownScroll"
 				DropdownScroll.Parent = Dropdownlisttt
@@ -3956,7 +3969,7 @@ function Library:CreateWindow(Setting)
 								SampleItem.BorderColor3 = Color3.fromRGB(20, 20, 20)
 								SampleItem.LayoutOrder = 1
 								SampleItem.Position = UDim2.new(0, 0, 0.208333328, 0)
-								SampleItem.Size = UDim2.new(1, 0, 0, 25)
+								SampleItem.Size = UDim2.new(1, 0, 0, 30)
 								SampleItemCorner.CornerRadius = UDim.new(0, 4)
 								SampleItemCorner.Name = "SampleItemCorner"
 								SampleItemCorner.Parent = SampleItem
@@ -3964,7 +3977,8 @@ function Library:CreateWindow(Setting)
 								SampleItemBG.Parent = SampleItem
 								SampleItemBG.AnchorPoint = Vector2.new(0.5, 0.5)
 								SampleItemBG.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-								SampleItemBG.BackgroundTransparency = 1
+								SampleItemBG.BackgroundTransparency = 0.28
+								SampleItemBG.BackgroundColor3 = Color3.fromRGB(52, 65, 76)
 								SampleItemBG.BorderColor3 = Color3.fromRGB(20, 20, 20)
 								SampleItemBG.Position = UDim2.new(0.5, 0, 0.5, 0)
 								SampleItemBG.Size = UDim2.new(1, 0, 1, 0)
@@ -3977,8 +3991,8 @@ function Library:CreateWindow(Setting)
 								SampleItemTitle.BackgroundTransparency = 1.000
 								SampleItemTitle.BorderColor3 = Color3.fromRGB(20, 20, 20)
 								SampleItemTitle.Position = UDim2.new(0, 10, 0, 0)
-								SampleItemTitle.Size = UDim2.new(1, -40, 0, 25)
-								SampleItemTitle.Font = Enum.Font.GothamBlack
+								SampleItemTitle.Size = UDim2.new(1, -40, 1, 0)
+								SampleItemTitle.Font = Enum.Font.Gotham
 								SampleItemTitle.Text = v
 								SampleItemTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 								SampleItemTitle.TextSize = 14.000
@@ -4010,19 +4024,19 @@ function Library:CreateWindow(Setting)
 								SampleItemButton.MouseEnter:Connect(function()
 									if Sel.Value == v then return end
 									TweenService:Create(SampleItemBG, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
-										BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+										BackgroundColor3 = Color3.fromRGB(76, 92, 104),
 									}):Play()
 									TweenService:Create(SampleItemBG, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
-										BackgroundTransparency = 0.7,
+										BackgroundTransparency = 0.12,
 									}):Play()
 								end)
 								SampleItemButton.MouseLeave:Connect(function()
 									if Sel.Value == v then return end
 									TweenService:Create(SampleItemBG, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
-										BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+										BackgroundColor3 = Color3.fromRGB(52, 65, 76),
 									}):Play()
 									TweenService:Create(SampleItemBG, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
-										BackgroundTransparency = 1,
+										BackgroundTransparency = 0.28,
 									}):Play()
 								end)
 								SampleItemButton.MouseButton1Click:Connect(function()
@@ -4076,7 +4090,7 @@ function Library:CreateWindow(Setting)
 					refreshlist()
 					isbusy = not isbusy
 					local listsize = isbusy and UDim2.new(1, 0, 0, 170) or UDim2.new(1, 0, 0, 0)
-					local mainsize = isbusy and UDim2.new(1, 0, 0, 200) or UDim2.new(1, 0, 0, 25)
+					local mainsize = isbusy and UDim2.new(1, 0, 0, 204) or UDim2.new(1, 0, 0, 34)
 					local DropCRotation = isbusy and 90 or 0
 					TweenService:Create(Dropdownlisttt, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {
 						Size = listsize,
@@ -4106,7 +4120,7 @@ function Library:CreateWindow(Setting)
 					Sel.Value = ""
 					isbusy = false
 					local listsize = isbusy and UDim2.new(1, 0, 0, 170) or UDim2.new(1, 0, 0, 0)
-					local mainsize = isbusy and UDim2.new(1, 0, 0, 200) or UDim2.new(1, 0, 0, 25)
+					local mainsize = isbusy and UDim2.new(1, 0, 0, 204) or UDim2.new(1, 0, 0, 34)
 					local DropCRotation = isbusy and 90 or 0
 					TweenService:Create(Dropdownlisttt, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {
 						Size = listsize,
