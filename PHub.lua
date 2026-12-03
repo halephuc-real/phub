@@ -4930,27 +4930,35 @@ do
 	end
 	local function v301(...)
 		if select("#", ...) == 1 and select(1, ...) == "Quest" then
+			local Quest = v296("Quest")
+			if Quest and Quest.Visible then return true end
 			local TrackedQuestFrame = game.Players.LocalPlayer.PlayerGui:FindFirstChild("TrackedQuestFrame")
 			if TrackedQuestFrame then
 				local Frame = TrackedQuestFrame:FindFirstChild("Frame")
 				if Frame then return TrackedQuestFrame.Enabled and Frame.Visible end
 			end
+			return false
 		end
 		local v304 = v296(...)
 		return v304 ~= nil and v304.Visible == true
 	end
 	local function v305()
+		local Quest = v296("Quest", "Container", "QuestTitle", "Title")
+		local MainQuest = v296("Quest")
+		if Quest and MainQuest and MainQuest.Visible and Quest.Text ~= "" then return tostring(Quest.Text) end
 		local TrackedQuestFrame = game.Players.LocalPlayer.PlayerGui:FindFirstChild("TrackedQuestFrame")
-		if TrackedQuestFrame then
+		if TrackedQuestFrame and TrackedQuestFrame.Enabled then
 			local Frame = TrackedQuestFrame:FindFirstChild("Frame")
 			if Frame and Frame.Visible then
 				local header = Frame:FindFirstChild("header")
 				local textLabel = header and header:FindFirstChild("textLabel")
-				if textLabel and textLabel:IsA("TextLabel") then return tostring(textLabel.Text) end
+				if textLabel then
+					if textLabel:IsA("TextLabel") and textLabel.Text ~= "" then return tostring(textLabel.Text) end
+					local nested = textLabel:FindFirstChild("textLabel")
+					if nested and nested:IsA("TextLabel") then return tostring(nested.Text) end
+				end
 			end
 		end
-		local Quest = v296("Quest", "Container", "QuestTitle", "Title")
-		if Quest then return tostring(Quest.Text) end
 		return ""
 	end
 	local function v311(p65)
@@ -5064,10 +5072,20 @@ do
 							end
 							if exitTo == 1 then
 								v333 = true
+								local lastSwing = 0
 								while true do
 									task.wait(Sec)
-									_tp(v339.HumanoidRootPart.CFrame * CFrame.new(0, 20, 0))
-									t9.Kill(v339, _G.Level)
+									if not _G.Level or not v339.Parent or not t9.Alive(v339) or not v301("Quest") then break end
+									local targetRoot = v339:FindFirstChild("HumanoidRootPart")
+									if not targetRoot then break end
+									BringEnemy(v339)
+									EquipWeapon(_G.SelectWeapon)
+									_tp(targetRoot.CFrame * CFrame.new(0, 10, 0))
+									local tool = Character:FindFirstChildOfClass("Tool")
+									if tool and os.clock() - lastSwing >= 0.35 and (HumanoidRootPart.Position - targetRoot.Position).Magnitude <= 20 then
+										tool:Activate()
+										lastSwing = os.clock()
+									end
 									if v301("Quest") then
 										if not _G.Level or not v339.Parent or v339.Humanoid.Health <= 0 then break end
 									else
@@ -7495,6 +7513,7 @@ do
 	end)
 end
 GRP_Settings_Settings_Configure = t15.Settings:AddLeftGroupbox("Settings / Configure")
+	_G.Seriality = true
 	GRP_Settings_Settings_Configure:AddToggle("Fast_Attack", { Text = "Fast Attack", Default = true, Callback = function(p133) _G.Seriality = p133 end, })
 	GRP_Settings_Settings_Configure:AddToggle("Bring_Mobs", { Text = "Bring Mobs", Default = true, Callback = function(p134) _B = p134 end, })
 GRP_Settings_Settings_Configure:AddSlider({
