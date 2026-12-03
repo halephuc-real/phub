@@ -14,18 +14,25 @@ local function geniter(f, s, c)
 		return true, table.unpack(r, 1, r.n)
 	end
 end
-ply = game.Players
+if not game:IsLoaded() then game.Loaded:Wait() end
+ply = game:GetService("Players")
 plr = ply.LocalPlayer
-Root = plr.Character.HumanoidRootPart
+while not plr do
+	task.wait()
+	plr = ply.LocalPlayer
+end
+local initialCharacter = plr.Character or plr.CharacterAdded:Wait()
+Root = initialCharacter:WaitForChild("HumanoidRootPart")
 replicated = game:GetService("ReplicatedStorage")
-Lv = game.Players.LocalPlayer.Data.Level.Value
+Lv = plr:WaitForChild("Data"):WaitForChild("Level").Value
 TeleportService = game:GetService("TeleportService")
 TW = game:GetService("TweenService")
 Lighting = game:GetService("Lighting")
-Enemies = workspace.Enemies
+Enemies = workspace:WaitForChild("Enemies")
 vim1 = game:GetService("VirtualInputManager")
 RunSer = game:GetService("RunService")
-Energy = plr.Character.Energy.Value
+local initialEnergy = initialCharacter:WaitForChild("Energy", 10)
+Energy = initialEnergy and initialEnergy.Value or 0
 _B = true
 BossList = {}
 MaterialList = {}
@@ -40,13 +47,6 @@ SoulGuitar = false
 KenTest = true
 Sec = 0.1
 Num_self = 25
-do
-	local Loading
-	repeat
-		Loading = plr.PlayerGui:WaitForChild("Main"):WaitForChild("Loading") and game:IsLoaded()
-		wait()
-	until Loading
-end
 World1 = game.PlaceId == 2753915549 or game.PlaceId == 85211729168715
 World2 = game.PlaceId == 4442272183 or game.PlaceId == 79091703265657
 World3 = game.PlaceId == 7449423635 or game.PlaceId == 100117331123089
@@ -121,9 +121,11 @@ local t7 = {
 	["Candy Rebel"] = CFrame.new(47, 61, -12889),
 	Ghost = CFrame.new(5251, 5, 1111),
 }
+local modules = replicated:WaitForChild("Modules", 10)
+local net = modules and modules:WaitForChild("Net", 10)
 local t8 = {
-	RFJobsRemoteFunction = replicated.Modules.Net["RF/JobsRemoteFunction"],
-	RFCraft = replicated:WaitForChild("Modules"):WaitForChild("Net"):WaitForChild("RF/Craft"),
+	RFJobsRemoteFunction = net and net:FindFirstChild("RF/JobsRemoteFunction"),
+	RFCraft = net and net:FindFirstChild("RF/Craft"),
 }
 EquipWeapon = function(p1)
 	local character = plr.Character
@@ -1426,8 +1428,12 @@ QuestBeta = function()
 	}
 end
 do
-	local Quests = require(game:GetService("ReplicatedStorage"):WaitForChild("Quests"))
-	local GuideModule = require(game:GetService("ReplicatedStorage"):WaitForChild("GuideModule"))
+	local questsScript = replicated:WaitForChild("Quests", 10)
+	local guideScript = replicated:WaitForChild("GuideModule", 10)
+	local questsOk, Quests = pcall(require, questsScript)
+	if not questsOk or type(Quests) ~= "table" then Quests = {} end
+	local guideOk, GuideModule = pcall(require, guideScript)
+	if not guideOk or type(GuideModule) ~= "table" then GuideModule = {} end
 	local t13 = { "MarineQuest", "BartiloQuest", "CitizenQuest", "Trainees" }
 	CheckSea = function(p58)
 		if (game.PlaceId == 2753915549 or game.PlaceId == 85211729168715) and p58 == 1 then return true end
