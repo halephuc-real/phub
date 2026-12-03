@@ -7786,15 +7786,37 @@ GRP_Fish_Fishing:AddDropdown("Select_Fishing_Rod", {
 	Default = "Fishing Rod",
 	Callback = function(p156) _G.SelectedRod = p156 end,
 })
-GRP_Fish_Fishing:AddDropdown("Select_Bait", {
+local baitDropdown = GRP_Fish_Fishing:AddDropdown("Select_Bait", {
 	Text = "Select Bait",
-	Values = { "Basic Bait", "Kelp Bait", "Good Bait", "Abyssal Bait", "Frozen Bait", "Epic Bait", "Carnivore Bait" },
-	Default = "Basic Bait",
+	Values = { "Loading..." },
+	Search = true,
+	Default = 1,
 	Callback = function(p157)
-		_G.SelectedBait = p157
-		if _G.AutoBuyBait then pcall(function() t8.RFCraft:InvokeServer("Craft", _G.SelectedBait, {}) end) end
+		_G.SelectedBait = p157 ~= "Loading..." and p157 or nil
+		if _G.AutoBuyBait and _G.SelectedBait then pcall(function() t8.RFCraft:InvokeServer("Craft", _G.SelectedBait, {}) end) end
 	end,
 })
+task.spawn(function()
+	while true do
+		local fish = replicated:FindFirstChild("FishReplicated")
+		local baitData = fish and fish:FindFirstChild("BaitData")
+		local ok, data = pcall(function() return baitData and require(baitData) end)
+		local names = {}
+		if ok and type(data) == "table" and type(data.Types) == "table" then
+			for name in pairs(data.Types) do
+				if type(name) == "string" then table.insert(names, name) end
+			end
+		end
+		if #names > 0 then
+			table.sort(names)
+			local selected = _G.SelectedBait
+			baitDropdown:GetNewList(names)
+			baitDropdown:SetValue(selected and table.find(names, selected) and selected or table.find(names, "Basic Bait") and "Basic Bait" or names[1])
+			break
+		end
+		task.wait(3)
+	end
+end)
 GRP_Fish_Fishing:AddToggle("Auto_Buy_Bait", {
 	Text = "Auto Buy Bait",
 	Default = false,
@@ -22220,35 +22242,31 @@ end
 GRP_Raids_Dungeon_Event_Raiding:AddToggle("Get_Fruit_In_Inventory_Below_1M", { Text = "Get Fruit In Inventory Below 1M", Default = false, Callback = function(p304) getgenv().AutoGetFruit = p304 end, })
 do
 	spawn(function()
-		while wait() do
-			pcall(function()
-				if getgenv().AutoGetFruit then
-					for _, v1 in ipairs({
-						"Rocket-Rocket",
-						"Spin-Spin",
-						"Chop-Chop",
-						"Spring-Spring",
-						"Bomb-Bomb",
-						"Smoke-Smoke",
-						"Spike-Spike",
-						"Flame-Flame",
-						"Falcon-Falcon",
-						"Ice-Ice",
-						"Sand-Sand",
-						"Dark-Dark",
-						"Ghost-Ghost",
-						"Diamond-Diamond",
-						"Light-Light",
-						"Rubber-Rubber",
-						"Barrier-Barrier",
-					}) do
-						game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer(unpack({
-							"LoadFruit",
-							v1,
-						}))
+		while task.wait(3) do
+			if getgenv().AutoGetFruit then pcall(function()
+				for _, container in ipairs({ plr.Backpack, plr.Character }) do
+					for _, tool in ipairs(container:GetChildren()) do
+						if tool:IsA("Tool") and tool.ToolTip == "Blox Fruit" then return end
 					end
 				end
-			end)
+				local remote = replicated.Remotes.CommF_
+				local catalog = remote:InvokeServer("GetFruits", false)
+				local inventory = remote:InvokeServer("getInventoryFruits")
+				if type(catalog) ~= "table" or type(inventory) ~= "table" then return end
+				local prices = {}
+				for _, fruit in pairs(catalog) do
+					if type(fruit) == "table" and type(fruit.Name) == "string" then prices[fruit.Name] = tonumber(fruit.Price) end
+				end
+				local selected, lowestPrice
+				for _, fruit in pairs(inventory) do
+					local name = type(fruit) == "table" and fruit.Name
+					local price = name and prices[name]
+					if price and price < 1000000 and (not lowestPrice or price < lowestPrice) and not plr.Backpack:FindFirstChild(name) and not (plr.Character and plr.Character:FindFirstChild(name)) then
+						selected, lowestPrice = name, price
+					end
+				end
+				if selected then remote:InvokeServer("LoadFruit", selected) end
+			end) end
 		end
 	end)
 end
