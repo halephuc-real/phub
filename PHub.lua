@@ -1507,26 +1507,84 @@ do
 			t14.ID = 2
 			t14.LevelReq = 1450
 		else
+			local available = {}
+			local origin = workspace:FindFirstChild("_WorldOrigin")
+			local spawns = origin and origin:FindFirstChild("EnemySpawns")
+			if spawns then
+				for _, spawnPoint in ipairs(spawns:GetChildren()) do
+					if spawnPoint:IsA("BasePart") and spawnPoint.Position.Y > -100000 then
+						local name = spawnPoint.Name:match("^(.-) %[") or spawnPoint.Name
+						available[name] = 2
+					end
+				end
+			end
+			for _, enemy in ipairs(workspace.Enemies:GetChildren()) do
+				local root = enemy:FindFirstChild("HumanoidRootPart")
+				local humanoid = enemy:FindFirstChildOfClass("Humanoid")
+				if root and humanoid and humanoid.Health > 0 and root.Position.Y > -100000 then
+					available[enemy.Name] = math.max(available[enemy.Name] or 0, 1)
+				end
+			end
+			local selected = {}
+			local selectedLevel = -1
+			local selectedRank = -1
 			for k, Quest in pairs(Quests) do
 				for k2, v1 in pairs(Quest) do
 					local LevelReq = v1.LevelReq
 					for k3 in pairs(v1.Task) do
-						if LevelReq <= Value and n1 <= LevelReq and v1.Task[k3] > 1 then
-							if not table.find(t13, k) then
+						if LevelReq <= Value and v1.Task[k3] > 1 and not table.find(t13, k) then
+							if n1 < LevelReq then
 								n1 = LevelReq
-								t14.Mob = k3
-								t14.NameQuest = k
-								t14.ID = k2
-								t14.LevelReq = LevelReq
+								t14 = { Mob = k3, NameQuest = k, ID = k2, LevelReq = LevelReq }
+							end
+							local rank = available[k3] or 0
+							if rank > 0 and (selectedLevel < LevelReq or selectedLevel == LevelReq and selectedRank < rank) then
+								selectedLevel = LevelReq
+								selectedRank = rank
+								selected = { Mob = k3, NameQuest = k, ID = k2, LevelReq = LevelReq }
 							end
 						end
 					end
 				end
 			end
+			if selectedLevel >= 0 then return selected end
 		end
 		return t14
 	end
-	GetQuestPoint = function()
+	GetQuestPoint = function(mob)
+		local mobPosition
+		local origin = workspace:FindFirstChild("_WorldOrigin")
+		local spawns = origin and origin:FindFirstChild("EnemySpawns")
+		if spawns then
+			for _, spawnPoint in ipairs(spawns:GetChildren()) do
+				local name = spawnPoint.Name:match("^(.-) %[") or spawnPoint.Name
+				if name == mob and spawnPoint:IsA("BasePart") and spawnPoint.Position.Y > -100000 then
+					mobPosition = spawnPoint.Position
+					break
+				end
+			end
+		end
+		if not mobPosition then
+			for _, enemy in ipairs(workspace.Enemies:GetChildren()) do
+				local root = enemy:FindFirstChild("HumanoidRootPart")
+				if enemy.Name == mob and root and root.Position.Y > -100000 then mobPosition = root.Position break end
+			end
+		end
+		if mobPosition then
+			local nearest, distance
+			for _, container in pairs({ workspace:FindFirstChild("NPCs"), replicated:FindFirstChild("NPCs") }) do
+				if container then
+					for _, npc in ipairs(container:GetChildren()) do
+						local root = npc:FindFirstChild("HumanoidRootPart")
+						if npc.Name:find("Quest Giver", 1, true) and root then
+							local magnitude = (root.Position - mobPosition).Magnitude
+							if not distance or magnitude < distance then nearest, distance = root, magnitude end
+						end
+					end
+				end
+			end
+			if nearest and distance <= 2500 then return nearest.CFrame end
+		end
 		if GuideModule and GuideModule.Data then
 			if GuideModule.Data.LastClosestNPC then return GetQuestPointFromNPC(GuideModule.Data.LastClosestNPC) end
 		end
@@ -1628,7 +1686,7 @@ do
 			v235.NameQuest,
 			v235.LevelReq,
 			v235.Mob,
-			(GetQuestPoint()),
+			(GetQuestPoint(v235.Mob)),
 		}
 	end
 end
@@ -4977,21 +5035,27 @@ GRP_Main_Farming:AddToggle("Auto_Farm_Level", {
 do
 	local u286 = false
 	local u287 = false
+	local lockedQuest
 	local questSeenUntil = 0
 	local lastQuestTitle = ""
 	local lastQuestText = ""
 	local function readQuestState(localPlayer)
 		local playerGui = (localPlayer or plr):FindFirstChild("PlayerGui")
 		if not playerGui then return false, "", "" end
-		local mainGui = playerGui:FindFirstChild("Main") or playerGui:FindFirstChild("Main (minimal)")
+		local mainGui = playerGui:FindFirstChild("Main")
 		local classic = mainGui and mainGui:FindFirstChild("Quest")
+		if not classic or not classic.Visible then
+			local minimal = playerGui:FindFirstChild("Main (minimal)")
+			local minimalQuest = minimal and minimal:FindFirstChild("Quest")
+			if minimalQuest and minimalQuest.Visible then classic = minimalQuest end
+		end
 		local tracked = playerGui:FindFirstChild("TrackedQuestFrame")
 		local roots = {}
 		if classic and classic.Visible then table.insert(roots, classic) end
 		if tracked then
 			local enabled = (tracked:IsA("ScreenGui") and tracked.Enabled) or (tracked:IsA("GuiObject") and tracked.Visible)
 			local frame = tracked:FindFirstChild("Frame")
-			if enabled and frame and frame.Visible then table.insert(roots, frame) end
+			if enabled and (not frame or frame.Visible) then table.insert(roots, frame or tracked) end
 		end
 		local title = ""
 		local container = classic and classic.Visible and classic:FindFirstChild("Container")
@@ -5036,34 +5100,29 @@ do
 		local vector3 = Vector3.new(10533.28, 0, 9940.48)
 		return (Vector3.new(HumanoidRootPart.Position.X, 0, HumanoidRootPart.Position.Z) - vector3).Magnitude < 4500
 	end
-	local function v296(...)
-		local Main = game.Players.LocalPlayer.PlayerGui:FindFirstChild("Main") or game.Players.LocalPlayer.PlayerGui:FindFirstChild("Main (minimal)")
-		if not Main then return nil end
-		local v298 = Main
-		for _, v1 in ipairs({ ... }) do
-			if v298 then
-				v298 = v298:FindFirstChild(v1)
-				continue
+	local knownQuestMobs = {}
+	local ok, quests = pcall(function() return require(replicated.Quests) end)
+	if ok and type(quests) == "table" then
+		for _, variants in pairs(quests) do
+			for _, quest in pairs(variants) do
+				if type(quest) == "table" and type(quest.Task) == "table" then
+					for name in pairs(quest.Task) do
+						if type(name) == "string" then knownQuestMobs[name] = true end
+					end
+				end
 			end
-			return nil
 		end
-		return v298
 	end
-	local function v301(...)
-		if select("#", ...) == 1 and select(1, ...) == "Quest" then
-			local visible = readQuestState()
-			return visible
+	local function wrongQuest(expected, title)
+		local text = string.lower(title or "")
+		if text == "" or string.find(text, string.lower(expected), 1, true) then return false end
+		for name in pairs(knownQuestMobs) do
+			if name ~= expected and string.find(text, string.lower(name), 1, true) then return true end
 		end
-		local v304 = v296(...)
-		return v304 ~= nil and v304.Visible == true
+		return false
 	end
-	local function v311(p65)
-		if not p65 then return false end
-		local visible, _, questText = readQuestState()
-		return visible and string.find(string.lower(questText), string.lower(p65), 1, true) ~= nil
-	end
-	local function v313(p66, p67, p68)
-		if v311(p68) then return true end
+	local function v313(p66, p67)
+		if readQuestState() then return true end
 		local CommF_ = game:GetService("ReplicatedStorage"):FindFirstChild("Remotes") and game:GetService("ReplicatedStorage").Remotes:FindFirstChild("CommF_")
 		if not CommF_ then return false end
 		local function v315() return CommF_:InvokeServer("StartQuest", p66, p67) end
@@ -5071,17 +5130,18 @@ do
 		if not ok then return false end
 		local v318 = os.clock() + 3
 		repeat
-			if v311(p68) then return true end
+			if readQuestState() then return true end
 			task.wait(0.25)
 		until v318 <= os.clock()
-		return v311(p68)
+		return readQuestState()
 	end
 	task.spawn(function()
+		local lastError
 		while task.wait(Sec) do
 			if _G.Level then
 				local exitTo
 				repeat
-					pcall(function()
+					local ok, err = pcall(function()
 						local Character = plr.Character or plr.CharacterAdded:Wait()
 						local HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
 						if not HumanoidRootPart then return end
@@ -5126,16 +5186,20 @@ do
 							u286 = true
 							u287 = false
 							local v329 = QuestNeta()
+							if lockedQuest then
+								if readQuestState() then v329 = lockedQuest else lockedQuest = nil end
+							end
 							if not v329 or not v329[1] then
 								getgenv().PHubFarmStage = "Quest data unavailable"
 								task.wait(1)
 								return
 							end
-							local Quest = v301("Quest")
-							if Quest then Quest = v311(v329[5] or v329[1]) end
-							if v301("Quest") and not Quest then
+							local Quest, _, questText = readQuestState()
+							if Quest and wrongQuest(v329[1], questText) then
+								getgenv().PHubFarmStage = "Switching quest"
+								lockedQuest = nil
 								replicated.Remotes.CommF_:InvokeServer("AbandonQuest")
-								task.wait(0.2)
+								task.wait(1)
 								return
 							end
 							if not Quest then
@@ -5146,38 +5210,33 @@ do
 									task.wait(2)
 									if (HumanoidRootPart.Position - v331.Position).Magnitude <= 10 then
 										getgenv().PHubFarmStage = "Taking quest"
-										v313(v329[3], v329[2], v329[5] or v329[1])
+										if v313(v329[3], v329[2]) then lockedQuest = v329 end
 									end
 								else
 									getgenv().PHubFarmStage = "Taking quest"
-									v313(v329[3], v329[2], v329[5] or v329[1])
+									if v313(v329[3], v329[2]) then lockedQuest = v329 end
 								end
 								return
 							end
+							lockedQuest = v329
 							local v332 = v329[1]
 							getgenv().PHubFarmStage = "Finding " .. v332
-							local v333 = false
-							local v334, v335, v336 = pairs(workspace.Enemies:GetChildren())
-							local v337 = geniter(v334, v335, v336)
-							local exitTo
 							local v339
-							while true do
-								local v340 = table.pack(v337())
-								if not v340[1] then break end
-								v339 = v340[3]
-								if string.find(v339.Name, v332) and t9.Alive(v339) then
-									exitTo = 1
-									break
+							local nearest = math.huge
+							for _, enemy in ipairs(workspace.Enemies:GetChildren()) do
+								local root = enemy:FindFirstChild("HumanoidRootPart")
+								if enemy.Name == v332 and root and root.Position.Y > -100000 and t9.Alive(enemy) then
+									local distance = (root.Position - HumanoidRootPart.Position).Magnitude
+									if distance < nearest then v339, nearest = enemy, distance end
 								end
 							end
-							if exitTo == 1 then
-								v333 = true
+							if v339 then
 								local lastSwing = 0
 								while true do
 									task.wait(Sec)
-									if not _G.Level or not v339.Parent or not t9.Alive(v339) or not v301("Quest") then break end
+									if not _G.Level or not v339.Parent or not t9.Alive(v339) or not readQuestState() then break end
 									local targetRoot = v339:FindFirstChild("HumanoidRootPart")
-									if not targetRoot then break end
+									if not targetRoot or targetRoot.Position.Y <= -100000 then break end
 									getgenv().PHubFarmStage = "Fighting " .. v339.Name
 									BringEnemy(v339)
 									setCombatTarget(v339)
@@ -5188,42 +5247,45 @@ do
 										tool:Activate()
 										lastSwing = os.clock()
 									end
-									if v301("Quest") then
+									if readQuestState() then
 										if not _G.Level or not v339.Parent or v339.Humanoid.Health <= 0 then break end
 									else
 										break
 									end
 								end
-							end
-							if not v333 then
-								local v341, v342, v343 = pairs(replicated:GetChildren())
-								local v344 = geniter(v341, v342, v343)
-								while true do
-									local v345 = table.pack(v344())
-									if not v345[1] then break end
-									local v346 = v345[3]
-									if string.find(v346.Name, v332) then
-										if t9.Alive(v346) then
-											v333 = true
-											getgenv().PHubFarmStage = "Moving to " .. v332
-											_tp(v346.HumanoidRootPart.CFrame * CFrame.new(0, 20, 0))
-											break
+							else
+								local stored = replicated:FindFirstChild(v332)
+								local storedRoot = stored and stored:FindFirstChild("HumanoidRootPart")
+								if storedRoot and storedRoot.Position.Y > -100000 and t9.Alive(stored) then
+									getgenv().PHubFarmStage = "Moving to " .. v332
+									_tp(storedRoot.CFrame * CFrame.new(0, 20, 0))
+								else
+									getgenv().PHubFarmStage = "Waiting for " .. v332
+									local origin = workspace:FindFirstChild("_WorldOrigin")
+									local spawns = origin and origin:FindFirstChild("EnemySpawns")
+									local target, distance
+									if spawns then
+										for _, spawnPoint in ipairs(spawns:GetChildren()) do
+											local name = spawnPoint.Name:match("^(.-) %[") or spawnPoint.Name
+											if name == v332 and spawnPoint:IsA("BasePart") then
+												local magnitude = (spawnPoint.Position - HumanoidRootPart.Position).Magnitude
+												if not distance or magnitude < distance then target, distance = spawnPoint, magnitude end
+											end
 										end
 									end
-								end
-							end
-							if not v333 then
-								getgenv().PHubFarmStage = "Waiting for " .. v332
-								local v347, v348, v349 = pairs(workspace._WorldOrigin.EnemySpawns:GetChildren())
-								for _, v1 in v347, v348, v349 do
-									if string.find(v1.Name, v332) then
-										_tp(v1.CFrame * CFrame.new(0, 20, 0))
-										break
-									end
+									if target then _tp(target.CFrame * CFrame.new(0, 20, 0)) end
 								end
 							end
 						end
 					end)
+					if not ok then
+						getgenv().PHubFarmStage = "Farm error: " .. tostring(err):sub(1, 80)
+						if err ~= lastError then warn("[PHub Auto Farm Level] " .. tostring(err)) end
+						lastError = err
+						task.wait(1)
+					else
+						lastError = nil
+					end
 					exitTo = nil
 					while task.wait(Sec) do
 						if _G.Level then
@@ -5232,12 +5294,14 @@ do
 						end
 						u287 = false
 						u286 = false
+						lockedQuest = nil
 					end
 				until exitTo ~= 1
 				return
 			end
 			u287 = false
 			u286 = false
+			lockedQuest = nil
 		end
 	end)
 end
