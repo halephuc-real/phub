@@ -1244,6 +1244,7 @@ do
 	end)
 end
 QuestB = function()
+	bMon, Qdata, Qname, PosB, PosQBoss = nil, nil, nil, nil, nil
 	if World1 then
 		if _G.FindBoss == "The Gorilla King" then
 			bMon = "The Gorilla King"
@@ -1383,7 +1384,7 @@ QuestB = function()
 			Qdata = nil
 			PosQBoss = CFrame.new(3677.08203125, 62.751937866211, -3144.8332519531)
 			PosB = CFrame.new(3677.08203125, 62.751937866211, -3144.8332519531)
-		elseif _G.FindBoss == "Cursed Captaim" then
+		elseif _G.FindBoss == "Cursed Captain" then
 			bMon = "Cursed Captain"
 			Qdata = nil
 			PosQBoss = CFrame.new(916.928589, 181.092773, 33422)
@@ -1442,6 +1443,22 @@ QuestB = function()
 			Qdata = nil
 			PosQBoss = CFrame.new(-9524.7890625, 315.80429077148, 6655.7192382813)
 			PosB = CFrame.new(-9524.7890625, 315.80429077148, 6655.7192382813)
+		end
+	end
+	if not bMon and _G.FindBoss then
+		bMon = _G.FindBoss
+		local enemy = workspace.Enemies:FindFirstChild(bMon)
+		local root = enemy and enemy:FindFirstChild("HumanoidRootPart")
+		if root then PosB = root.CFrame end
+		if not PosB then
+			local origin = workspace:FindFirstChild("_WorldOrigin")
+			local spawns = origin and origin:FindFirstChild("EnemySpawns")
+			if spawns then
+				for _, spawnPoint in ipairs(spawns:GetChildren()) do
+					local name = spawnPoint.Name:match("^(.-) %[") or spawnPoint.Name
+					if name == bMon and spawnPoint:IsA("BasePart") then PosB = spawnPoint.CFrame * CFrame.new(0, 10, 0) break end
+				end
+			end
 		end
 	end
 end
@@ -5512,110 +5529,59 @@ do
 end
 GRP_Main_Farm_Mob = t15.Main:AddLeftGroupbox("Farm Mob")
 do
-	if World1 then GRP_Main_Farm_Mob:AddDropdown("Select_Mob", {
+	if getgenv().PHubMobListCleanup then getgenv().PHubMobListCleanup() end
+	local active = true
+	getgenv().PHubMobListCleanup = function() active = false end
+	local mobDropdown = GRP_Main_Farm_Mob:AddDropdown("Select_Mob", {
 		Text = "Select Mob",
-		Values = {
-			"Bandit",
-			"Monkey",
-			"Gorilla",
-			"Pirate",
-			"Brute",
-			"Desert Bandit",
-			"Desert Officer",
-			"Snow Bandit",
-			"Snowman",
-			"Chief Petty Officer",
-			"Sky Bandit",
-			"Dark Master",
-			"Toga Warrior",
-			"Gladiator",
-			"Military Soldier",
-			"Military Spy",
-			"Fishman Warrior",
-			"Fishman Commando",
-			"God's Guard",
-			"Shanda",
-			"Royal Squad",
-			"Royal Soldier",
-			"Galley Pirate",
-			"Galley Captain",
-		},
+		Values = { "Loading..." },
+		Search = true,
 		Default = 1,
-		Callback = function(p80) getgenv().SelectMob = p80 end,
-	}) end
-end
-if World2 then GRP_Main_Farm_Mob:AddDropdown("Select_Mob", {
-	Text = "Select Mob",
-	Values = {
-		"Raider",
-		"Mercenary",
-		"Swan Pirate",
-		"Factory Staff",
-		"Marine Lieutenant",
-		"Marine Captain",
-		"Zombie",
-		"Vampire",
-		"Snow Trooper",
-		"Winter Warrior",
-		"Lab Subordinate",
-		"Horned Warrior",
-		"Magma Ninja",
-		"Lava Pirate",
-		"Ship Deckhand",
-		"Ship Engineer",
-		"Ship Steward",
-		"Ship Officer",
-		"Arctic Warrior",
-		"Snow Lurker",
-		"Sea Soldier",
-		"Water Fighter",
-	},
-	Default = 1,
-	Callback = function(p81) getgenv().SelectMob = p81 end,
-}) end
-do
-	if World3 then GRP_Main_Farm_Mob:AddDropdown("Select_Mob", {
-		Text = "Select Mob",
-		Values = {
-			"Pirate Millionaire",
-			"Dragon Crew Warrior",
-			"Dragon Crew Archer",
-			"Female Islander",
-			"Giant Islander",
-			"Marine Commodore",
-			"Marine Rear Admiral",
-			"Fishman Raider",
-			"Fishman Captain",
-			"Forest Pirate",
-			"Mythological Pirate",
-			"Jungle Pirate",
-			"Musketeer Pirate",
-			"Reborn Skeleton",
-			"Living Zombie",
-			"Demonic Soul",
-			"Posessed Mummy",
-			"Peanut Scout",
-			"Peanut President",
-			"Ice Cream Chef",
-			"Ice Cream Commander",
-			"Cookie Crafter",
-			"Cake Guard",
-			"Baking Staff",
-			"Head Baker",
-			"Cocoa Warrior",
-			"Chocolate Bar Battler",
-			"Sweet Thief",
-			"Candy Rebel",
-			"Candy Pirate",
-			"Snow Demon",
-			"Isle Outlaw",
-			"Island Boy",
-			"Sun-kissed Warrior",
-			"Isle Champion",
-		},
-		Default = 1,
-		Callback = function(p82) getgenv().SelectMob = p82 end,
-	}) end
+		Callback = function(value) getgenv().SelectMob = value ~= "Loading..." and value or nil end,
+	})
+	task.spawn(function()
+		local questMobs = {}
+		local ok, quests = pcall(function() return require(replicated.Quests) end)
+		if ok and type(quests) == "table" then
+			for _, variants in pairs(quests) do
+				if type(variants) == "table" then
+					for _, quest in pairs(variants) do
+						local level = type(quest) == "table" and tonumber(quest.LevelReq)
+						if level and ((World1 and level < 700) or (World2 and level >= 700 and level < 1500) or (World3 and level >= 1500)) and type(quest.Task) == "table" then
+							for name, count in pairs(quest.Task) do
+								if type(name) == "string" and tonumber(count) and tonumber(count) > 1 then questMobs[name] = true end
+							end
+						end
+					end
+				end
+			end
+		end
+		local previous
+		while active do
+			local names = {}
+			local known = {}
+			for name in pairs(questMobs) do known[name] = true end
+			local origin = workspace:FindFirstChild("_WorldOrigin")
+			local spawns = origin and origin:FindFirstChild("EnemySpawns")
+			if spawns then
+				for _, spawnPoint in ipairs(spawns:GetChildren()) do
+					local name = spawnPoint.Name:match("^(.-) %[") or spawnPoint.Name
+					local display = tostring(spawnPoint:GetAttribute("DisplayName") or "")
+					if not display:find("[Boss]", 1, true) and not table.find(BossList, name) then known[name] = true end
+				end
+			end
+			for name in pairs(known) do table.insert(names, name) end
+			table.sort(names)
+			local signature = table.concat(names, "\0")
+			if #names > 0 and signature ~= previous then
+				local selected = getgenv().SelectMob
+				mobDropdown:GetNewList(names)
+				mobDropdown:SetValue(selected and table.find(names, selected) and selected or names[1])
+				previous = signature
+			end
+			task.wait(5)
+		end
+	end)
 end
 GRP_Main_Farm_Mob:AddToggle("Auto_Kill_Mob", { Text = "Auto Kill Mob", Default = false, Callback = function(p83) _G.AutoKillMob = p83 end, })
 do
@@ -5773,11 +5739,11 @@ do
 			},
 		},
 		["Tiki Outpost"] = {
-			CFrame = CFrame.new(-16200, 90, -17300),
+			CFrame = CFrame.new(-16122, 32, -257),
 			Mobs = { "Isle Outlaw", "Island Boy", "Sun-kissed Warrior", "Isle Champion" },
 		},
 		["Submerged Island"] = {
-			CFrame = CFrame.new(-3200, -10, -10000),
+			CFrame = CFrame.new(10581, -2052, 10020),
 			Mobs = { "Reef Bandit", "Coral Pirate", "Sea Chanter", "Ocean Prophet", "High Disciple", "Grand Devotee" },
 		},
 	}
@@ -5852,7 +5818,22 @@ do
 							end
 						end
 					end
-					if not v420 then _tp(CFrame_) end
+					if not v420 then
+						local origin = workspace:FindFirstChild("_WorldOrigin")
+						local spawns = origin and origin:FindFirstChild("EnemySpawns")
+						local root = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+						local target, distance
+						if spawns then
+							for _, spawnPoint in ipairs(spawns:GetChildren()) do
+								local name = spawnPoint.Name:match("^(.-) %[") or spawnPoint.Name
+								if t23[name] and spawnPoint:IsA("BasePart") then
+									local magnitude = (spawnPoint.Position - (root and root.Position or CFrame_.Position)).Magnitude
+									if not distance or magnitude < distance then target, distance = spawnPoint, magnitude end
+								end
+							end
+						end
+						_tp(target and target.CFrame * CFrame.new(0, 20, 0) or CFrame_)
+					end
 				end
 			end
 		end
@@ -6894,56 +6875,37 @@ FarmBoss = GRP_Main_Farm_Boss:AddToggle("Auto_Farm_Boss", {
 					local exitTo
 					repeat
 						pcall(function()
-							local v579 = QuestBeta()[2] ~= nil
-							v579 = v579 and QuestBeta()[3] ~= nil
-							local Text = plr.PlayerGui.Main.Quest.Container.QuestTitle.Title.Text
-							if _G.AcceptQuestBoss and v579 then
-								if not string.find(Text, QuestBeta()[0]) then replicated.Remotes.CommF_:InvokeServer("AbandonQuest") end
-								if plr.PlayerGui.Main.Quest.Visible == false then
-									_tp(QuestBeta()[5])
-									if (Root.Position - QuestBeta()[5].Position).Magnitude <= 5 then replicated.Remotes.CommF_:InvokeServer("StartQuest", QuestBeta()[3], QuestBeta()[2]) end
-								elseif plr.PlayerGui.Main.Quest.Visible == true then
-									if workspace.Enemies:FindFirstChild(QuestBeta()[1]) then
-										for _, child in pairs(workspace.Enemies:GetChildren()) do
-											if t9.Alive(child) and child.Name == QuestBeta()[1] then
-												if string.find(Text, QuestBeta()[0]) then
-													while true do
-														wait()
-														t9.Kill(child, _G.FarmBoss)
-														if _G.FarmBoss then
-															if child.Humanoid.Health <= 0 or not child.Parent or plr.PlayerGui.Main.Quest.Visible == false then break end
-														else
-															break
-														end
-													end
-												else
-													replicated.Remotes.CommF_:InvokeServer("AbandonQuest")
-												end
-											end
-										end
-									else
-										_tp(QuestBeta()[4])
-										if replicated:FindFirstChild(QuestBeta()[1]) then _tp(replicated:FindFirstChild(QuestBeta()[1]).HumanoidRootPart.CFrame * CFrame.new(0, 30, 0)) end
-									end
+							local bossQuest = QuestBeta()
+							local name, position = bossQuest[1], bossQuest[4]
+							if not name or not position then return end
+							local useQuest = _G.AcceptQuestBoss and bossQuest[2] and bossQuest[3] and bossQuest[5]
+							if useQuest then
+								local visible, title = _G.CheckQuestVisible(plr)
+								if visible and not string.find(title or "", bossQuest[0], 1, true) then
+									replicated.Remotes.CommF_:InvokeServer("AbandonQuest")
+									return
 								end
-							elseif workspace.Enemies:FindFirstChild(QuestBeta()[1]) then
-								for _, child in pairs(workspace.Enemies:GetChildren()) do
-									if t9.Alive(child) and child.Name == QuestBeta()[1] then
-										while true do
-											wait()
-											t9.Kill(child, _G.FarmBoss)
-											if _G.FarmBoss then
-												if child.Humanoid.Health <= 0 or not child.Parent then break end
-											else
-												break
-											end
-										end
+								if not visible then
+									_tp(bossQuest[5])
+									local root = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+									if root and (root.Position - bossQuest[5].Position).Magnitude <= 5 then
+										replicated.Remotes.CommF_:InvokeServer("StartQuest", bossQuest[3], bossQuest[2])
 									end
+									return
 								end
-							else
-								_tp(QuestBeta()[4])
-								if replicated:FindFirstChild(QuestBeta()[1]) then _tp(replicated:FindFirstChild(QuestBeta()[1]).HumanoidRootPart.CFrame * CFrame.new(0, 30, 0)) end
 							end
+							local enemy = workspace.Enemies:FindFirstChild(name)
+							if enemy and t9.Alive(enemy) then
+								while _G.FarmBoss and enemy.Parent and t9.Alive(enemy) and (not useQuest or _G.CheckQuestVisible(plr)) do
+									task.wait(Sec)
+									t9.Kill(enemy, _G.FarmBoss)
+								end
+								return
+							end
+							_tp(position)
+							local stored = replicated:FindFirstChild(name)
+							local storedRoot = stored and stored:FindFirstChild("HumanoidRootPart")
+							if storedRoot then _tp(storedRoot.CFrame * CFrame.new(0, 30, 0)) end
 						end)
 						exitTo = nil
 						while wait(Sec) do
@@ -7804,7 +7766,7 @@ task.spawn(function()
 		local names = {}
 		if ok and type(data) == "table" and type(data.Types) == "table" then
 			for name in pairs(data.Types) do
-				if type(name) == "string" then table.insert(names, name) end
+				if type(name) == "string" and name ~= "None" then table.insert(names, name) end
 			end
 		end
 		if #names > 0 then
