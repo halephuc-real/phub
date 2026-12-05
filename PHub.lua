@@ -1551,7 +1551,31 @@ do
 		end
 		return t14
 	end
-	GetQuestPoint = function(mob)
+	GetQuestPoint = function(mob, questName)
+		local exactName
+		if type(questName) == "string" then
+			local questNumber = questName:match("Quest(%d+)$")
+			local questBase = questName:gsub("Quest%d*$", ""):lower():gsub("[^%a%d]", "")
+			local aliases = {
+				bartilo = "swan",
+				citizen = "citizen",
+				marine = "marine",
+			}
+			questBase = aliases[questBase] or questBase
+			for _, container in pairs({ workspace:FindFirstChild("NPCs"), replicated:FindFirstChild("NPCs") }) do
+				if container then
+					for _, npc in ipairs(container:GetChildren()) do
+						local normalized = npc.Name:lower():gsub("[^%a%d]", "")
+						if npc:FindFirstChild("HumanoidRootPart") and npc.Name:find("Quest Giver", 1, true) and normalized:find(questBase, 1, true) == 1 then
+							local npcNumber = normalized:match("(%d+)$")
+							if not questNumber or npcNumber == questNumber then exactName = npc.Name break end
+						end
+					end
+				end
+				if exactName then break end
+			end
+			if exactName then return GetQuestPointFromNPC(exactName) end
+		end
 		local mobPosition
 		local origin = workspace:FindFirstChild("_WorldOrigin")
 		local spawns = origin and origin:FindFirstChild("EnemySpawns")
@@ -1686,7 +1710,7 @@ do
 			v235.NameQuest,
 			v235.LevelReq,
 			v235.Mob,
-			(GetQuestPoint(v235.Mob)),
+			(GetQuestPoint(v235.Mob, v235.NameQuest)),
 		}
 	end
 end
