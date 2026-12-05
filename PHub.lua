@@ -1706,37 +1706,37 @@ local PHUB_LOGO_PATH = [[C:\Users\Lusquen\Pictures\phx.png]]
 local PHUB_LOGO_URL = "https://raw.githubusercontent.com/halephuc-real/phub/refs/heads/main/phx.png"
 local PHUB_LOGO_IMAGE = "rbxthumb://type=Asset&id=" .. PHUB_LOGO_ID .. "&w=150&h=150"
 local T1UIColor = {
-	["Border Color"] = Color3.fromRGB(76, 203, 239),
-	["Click Effect Color"] = Color3.fromRGB(62, 158, 191),
-	["Setting Icon Color"] = Color3.fromRGB(179, 217, 230),
+	["Border Color"] = Color3.fromRGB(145, 102, 255),
+	["Click Effect Color"] = Color3.fromRGB(106, 73, 194),
+	["Setting Icon Color"] = Color3.fromRGB(198, 181, 255),
 	["Logo Image"] = PHUB_LOGO_IMAGE,
-	["Search Icon Color"] = Color3.fromRGB(174, 199, 211),
-	["Search Icon Highlight Color"] = Color3.fromRGB(100, 220, 250),
-	["GUI Text Color"] = Color3.fromRGB(232, 239, 244),
-	["Text Color"] = Color3.fromRGB(232, 239, 244),
-	["Placeholder Text Color"] = Color3.fromRGB(163, 179, 190),
-	["Title Text Color"] = Color3.fromRGB(255, 255, 255),
-	["Background Main Color"] = Color3.fromRGB(30, 41, 51),
-	["Background 1 Color"] = Color3.fromRGB(44, 56, 66),
-	["Background 1 Transparency"] = 0.22,
-	["Background 2 Color"] = Color3.fromRGB(57, 68, 78),
-	["Background 3 Color"] = Color3.fromRGB(65, 76, 86),
+	["Search Icon Color"] = Color3.fromRGB(172, 160, 204),
+	["Search Icon Highlight Color"] = Color3.fromRGB(218, 202, 255),
+	["GUI Text Color"] = Color3.fromRGB(241, 238, 250),
+	["Text Color"] = Color3.fromRGB(232, 228, 244),
+	["Placeholder Text Color"] = Color3.fromRGB(157, 149, 179),
+	["Title Text Color"] = Color3.fromRGB(252, 250, 255),
+	["Background Main Color"] = Color3.fromRGB(15, 14, 23),
+	["Background 1 Color"] = Color3.fromRGB(25, 22, 38),
+	["Background 1 Transparency"] = 0.08,
+	["Background 2 Color"] = Color3.fromRGB(33, 29, 49),
+	["Background 3 Color"] = Color3.fromRGB(43, 37, 63),
 	["Background Image"] = "",
-	["Page Selected Color"] = Color3.fromRGB(76, 203, 239),
-	["Section Text Color"] = Color3.fromRGB(232, 239, 244),
-	["Section Underline Color"] = Color3.fromRGB(76, 203, 239),
-	["Toggle Border Color"] = Color3.fromRGB(134, 151, 163),
-	["Toggle Checked Color"] = Color3.fromRGB(76, 203, 239),
-	["Toggle Desc Color"] = Color3.fromRGB(174, 188, 198),
-	["Button Color"] = Color3.fromRGB(62, 158, 191),
-	["Label Color"] = Color3.fromRGB(57, 68, 78),
-	["Dropdown Icon Color"] = Color3.fromRGB(174, 190, 200),
-	["Dropdown Selected Color"] = Color3.fromRGB(76, 203, 239),
-	["Dropdown Selected Check Color"] = Color3.fromRGB(76, 203, 239),
-	["Textbox Highlight Color"] = Color3.fromRGB(76, 203, 239),
-	["Box Highlight Color"] = Color3.fromRGB(76, 203, 239),
-	["Slider Line Color"] = Color3.fromRGB(76, 203, 239),
-	["Slider Highlight Color"] = Color3.fromRGB(100, 220, 250),
+	["Page Selected Color"] = Color3.fromRGB(171, 126, 255),
+	["Section Text Color"] = Color3.fromRGB(239, 235, 249),
+	["Section Underline Color"] = Color3.fromRGB(145, 102, 255),
+	["Toggle Border Color"] = Color3.fromRGB(119, 108, 145),
+	["Toggle Checked Color"] = Color3.fromRGB(145, 102, 255),
+	["Toggle Desc Color"] = Color3.fromRGB(170, 160, 193),
+	["Button Color"] = Color3.fromRGB(106, 73, 194),
+	["Label Color"] = Color3.fromRGB(43, 37, 63),
+	["Dropdown Icon Color"] = Color3.fromRGB(180, 169, 208),
+	["Dropdown Selected Color"] = Color3.fromRGB(171, 126, 255),
+	["Dropdown Selected Check Color"] = Color3.fromRGB(218, 202, 255),
+	["Textbox Highlight Color"] = Color3.fromRGB(145, 102, 255),
+	["Box Highlight Color"] = Color3.fromRGB(145, 102, 255),
+	["Slider Line Color"] = Color3.fromRGB(145, 102, 255),
+	["Slider Highlight Color"] = Color3.fromRGB(218, 202, 255),
 	["Tween Animation 1 Speed"] = DisableAnimation and 0 or 0.25,
 	["Tween Animation 2 Speed"] = DisableAnimation and 0 or 0.5,
 	["Tween Animation 3 Speed"] = DisableAnimation and 0 or 0.1,
@@ -2081,13 +2081,13 @@ function Library:CreateWindow(Setting)
 	Main.BackgroundTransparency = 1.000
 	Main.Position = UDim2.new(0.5, 0, 0.5, 0)
 	Main.AnchorPoint = Vector2.new(0.5, 0.5)
-	Main.Size = UDim2.new(0, 760, 0, 575)
+	Main.Size = UDim2.new(0, 820, 0, 600)
 	local viewportScale = Instance.new("UIScale")
 	viewportScale.Parent = Main
 	local function fitViewport()
 		local camera = workspace.CurrentCamera
-		local size = camera and camera.ViewportSize or Vector2.new(760, 575)
-		viewportScale.Scale = math.clamp(math.min(0.905, (size.X - 8) / 760, (size.Y - 8) / 575), 0.45, 0.905)
+		local size = camera and camera.ViewportSize or Vector2.new(820, 600)
+		viewportScale.Scale = math.clamp(math.min(0.92, (size.X - 8) / 820, (size.Y - 8) / 600), 0.45, 0.92)
 	end
 	fitViewport()
 	if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitViewport) end
@@ -2110,16 +2110,16 @@ function Library:CreateWindow(Setting)
 	MainContainer = Instance.new("ImageLabel")
 	MainContainer.Name = "MainContainer"
 	MainContainer.Parent = Main
-	MainContainer.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	MainContainer.BackgroundColor3 = getgenv().UIColor["Background Main Color"]
 	MainContainer.Size = UDim2.new(1, 0, 1, 0)
-	MainContainer.BackgroundTransparency = 0.10
+	MainContainer.BackgroundTransparency = 0.02
 	local uistr = Instance.new("UIStroke", MainContainer)
 	uistr.Thickness = 1.5
-	uistr.Color = Color3.fromRGB(101, 120, 133)
+	uistr.Color = getgenv().UIColor["Border Color"]
 	local uigradient = Instance.new("UIGradient", MainContainer)
-	uigradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(38, 51, 63)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(49, 52, 57)),
+		uigradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(18, 16, 29)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(34, 28, 51)),
 	})
 	uigradient.Rotation = 90
 	uigradient.Transparency = NumberSequence.new({
@@ -2135,8 +2135,8 @@ function Library:CreateWindow(Setting)
 	Concacontainer.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	Concacontainer.BackgroundTransparency = 1.000
 	Concacontainer.ClipsDescendants = true
-	Concacontainer.Position = UDim2.new(0, 0, 0, 66)
-	Concacontainer.Size = UDim2.new(1, 0, 1, -66)
+	Concacontainer.Position = UDim2.new(0, 0, 0, 70)
+	Concacontainer.Size = UDim2.new(1, 0, 1, -70)
 	Concacmain.Name = "Concacmain"
 	Concacmain.Parent = Concacontainer
 	Concacmain.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -2147,11 +2147,11 @@ function Library:CreateWindow(Setting)
 	TopMain.Parent = MainContainer
 	TopMain.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	TopMain.BackgroundTransparency = 1.000
-	TopMain.Size = UDim2.new(1, 0, 0, 66)
+	TopMain.Size = UDim2.new(1, 0, 0, 70)
 	local TopStroke = Instance.new("Frame", TopMain)
 	TopStroke.Name = "TopStroke"
-	TopStroke.BackgroundColor3 = Color3.fromRGB(101, 120, 133)
-	TopStroke.BackgroundTransparency = 0.6
+	TopStroke.BackgroundColor3 = getgenv().UIColor["Border Color"]
+	TopStroke.BackgroundTransparency = 0.35
 	TopStroke.BorderSizePixel = 0
 	TopStroke.Position = UDim2.new(0, 0, 1, -1)
 	TopStroke.Size = UDim2.new(1, 0, 0, 1)
@@ -2159,8 +2159,8 @@ function Library:CreateWindow(Setting)
 	Ruafimg.Parent = TopMain
 	Ruafimg.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	Ruafimg.BackgroundTransparency = 1.000
-	Ruafimg.Position = UDim2.new(0, 20, 0.5, -11)
-	Ruafimg.Size = UDim2.new(0, 22, 0, 22)
+	Ruafimg.Position = UDim2.new(0, 22, 0.5, -15)
+	Ruafimg.Size = UDim2.new(0, 30, 0, 30)
 	Ruafimg.Image = getgenv().UIColor["Logo Image"]
 	Ruafimg.ScaleType = Enum.ScaleType.Crop
 	Instance.new("UICorner", Ruafimg).CornerRadius = UDim.new(1, 0)
@@ -2168,11 +2168,11 @@ function Library:CreateWindow(Setting)
 	TextLabelMain.Parent = TopMain
 	TextLabelMain.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 	TextLabelMain.BackgroundTransparency = 1.000
-	TextLabelMain.Position = UDim2.new(0, 50, 0, 0)
-	TextLabelMain.Size = UDim2.new(1, -160, 1, 0)
-	TextLabelMain.Font = Enum.Font.Gotham
+	TextLabelMain.Position = UDim2.new(0, 62, 0, 0)
+	TextLabelMain.Size = UDim2.new(1, -180, 1, 0)
+	TextLabelMain.Font = Enum.Font.GothamBold
 	TextLabelMain.RichText = true
-	TextLabelMain.TextSize = 16
+	TextLabelMain.TextSize = 18
 	TextLabelMain.TextWrapped = true
 	TextLabelMain.TextXAlignment = Enum.TextXAlignment.Left
 	TextLabelMain.TextColor3 = getgenv().UIColor["GUI Text Color"]
@@ -2186,11 +2186,13 @@ function Library:CreateWindow(Setting)
         button.Parent = TopMain
         button.AnchorPoint = Vector2.new(1, 0.5)
         button.Position = UDim2.new(1, rightOffset, 0.5, 0)
-        button.Size = UDim2.new(0, 38, 0, 36)
-        button.BackgroundTransparency = 1
-        button.Font = Enum.Font.Gotham
+		button.Size = UDim2.new(0, 42, 0, 40)
+		button.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
+		button.BackgroundTransparency = 0.15
+		Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+		button.Font = Enum.Font.GothamBold
         button.Text = symbol
-		button.TextSize = 20
+		button.TextSize = 18
         button.TextColor3 = getgenv().UIColor["GUI Text Color"]
         button.MouseButton1Click:Connect(onClick)
     end
@@ -2205,16 +2207,16 @@ function Library:CreateWindow(Setting)
 	PageControl.Name = "Background1"
 	PageControl.Parent = Concacmain
 	PageControl.Position = UDim2.new(0, 0, 0, 0)
-	PageControl.Size = UDim2.new(0.35, 0, 1, 0)
-	PageControl.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	PageControl.BackgroundTransparency = 0.18
+	PageControl.Size = UDim2.new(0.29, 0, 1, 0)
+	PageControl.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
+	PageControl.BackgroundTransparency = 0.02
 	local pageControlStroke = Instance.new("UIStroke", PageControl)
-	pageControlStroke.Color = Color3.fromRGB(101, 120, 133)
+	pageControlStroke.Color = getgenv().UIColor["Border Color"]
 	pageControlStroke.Thickness = 1
 	local pageControlGradient = Instance.new("UIGradient", PageControl)
 	pageControlGradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(44, 56, 66)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(57, 68, 78)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(25, 22, 38)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(38, 31, 56)),
 	})
 	pageControlGradient.Rotation = 90
 	pageControlGradient.Transparency = NumberSequence.new({
@@ -2231,8 +2233,8 @@ function Library:CreateWindow(Setting)
 	ControlList.BackgroundTransparency = 1.000
 	ControlList.BorderColor3 = Color3.fromRGB(20, 20, 20)
 	ControlList.BorderSizePixel = 0
-	ControlList.Position = UDim2.new(0, 18, 0, 18)
-	ControlList.Size = UDim2.new(1, -24, 1, -36)
+	ControlList.Position = UDim2.new(0, 14, 0, 22)
+	ControlList.Size = UDim2.new(1, -20, 1, -34)
 	ControlList.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
 	ControlList.CanvasSize = UDim2.new(0, 0, 0, 0)
 	ControlList.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -2242,7 +2244,7 @@ function Library:CreateWindow(Setting)
 	ControlList.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
 	UIListLayout.Parent = ControlList
 	UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	UIListLayout.Padding = UDim.new(0, 8)
+	UIListLayout.Padding = UDim.new(0, 6)
 	ControlTitle.Name = "GUITextColor"
 	ControlTitle.Parent = PageControl
 	ControlTitle.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
@@ -2303,8 +2305,8 @@ function Library:CreateWindow(Setting)
 	MainPage.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 	MainPage.BackgroundTransparency = 1.000
 	MainPage.ClipsDescendants = true
-	MainPage.Position = UDim2.new(0.35, 0, 0, 0)
-	MainPage.Size = UDim2.new(0.65, -12, 1, 0)
+	MainPage.Position = UDim2.new(0.29, 0, 0, 0)
+	MainPage.Size = UDim2.new(0.71, -12, 1, 0)
 	UIPage.Name = "UIPage"
 	UIPage.Parent = MainPage
 	UIPage.FillDirection = Enum.FillDirection.Vertical
@@ -2414,15 +2416,15 @@ function Library:CreateWindow(Setting)
 		PageName.Parent = ControlList
 		PageName.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 		PageName.BackgroundTransparency = 1.000
-		PageName.Size = UDim2.new(1, -10, 0, 50)
+		PageName.Size = UDim2.new(1, -8, 0, 44)
 		PageName.LayoutOrder = LayoutOrderBut
 		Frame.Parent = PageName
 		Frame.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-		Frame.BackgroundTransparency = LayoutOrder == 0 and 0.76 or 1
+		Frame.BackgroundTransparency = LayoutOrder == 0 and 0.08 or 1
 		Frame.BackgroundColor3 = getgenv().UIColor["Background 3 Color"]
-		Frame.Position = UDim2.new(0, 5, 0, 0)
-		Frame.Size = UDim2.new(1, -5, 1, 0)
-		TabNameCorner.CornerRadius = UDim.new(0, 4)
+		Frame.Position = UDim2.new(0, 3, 0, 0)
+		Frame.Size = UDim2.new(1, -3, 1, 0)
+		TabNameCorner.CornerRadius = UDim.new(0, 8)
 		TabNameCorner.Name = "TabNameCorner"
 		TabNameCorner.Parent = Frame
 		Line.Name = "Line"
@@ -2431,13 +2433,13 @@ function Library:CreateWindow(Setting)
 		Line.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 		Line.BackgroundTransparency = 1.000
 		Line.Position = UDim2.new(0, 0, 0.5, 0)
-		Line.Size = UDim2.new(0, 12, 1, 0)
+		Line.Size = UDim2.new(0, 8, 1, 0)
 		InLine.Name = "PageInLine"
 		InLine.Parent = Line
 		InLine.AnchorPoint = Vector2.new(0.5, 0.5)
 		InLine.BorderSizePixel = 0
 		InLine.Position = UDim2.new(0.5, 0, 0.5, 0)
-		InLine.Size = UDim2.new(0, 5, 1, -18)
+		InLine.Size = UDim2.new(0, 4, 1, -12)
 		InLine.BackgroundColor3 = getgenv().UIColor["Page Selected Color"]
 		InLine.BackgroundTransparency = 1.000
 		LineCorner.Name = "LineCorner"
@@ -2446,8 +2448,8 @@ function Library:CreateWindow(Setting)
 		TabTitleContainer.Parent = Frame
 		TabTitleContainer.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 		TabTitleContainer.BackgroundTransparency = 1.000
-		TabTitleContainer.Position = UDim2.new(0, 48, 0, 0)
-		TabTitleContainer.Size = UDim2.new(1, -48, 1, 0)
+		TabTitleContainer.Position = UDim2.new(0, 44, 0, 0)
+		TabTitleContainer.Size = UDim2.new(1, -44, 1, 0)
 		TabTitle.Name = "GUITextColor"
 		TabTitle.Parent = TabTitleContainer
 		TabTitle.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
@@ -2473,14 +2475,14 @@ function Library:CreateWindow(Setting)
         tabIcon.Name = "TabIcon"
         tabIcon.Parent = Frame
         tabIcon.BackgroundTransparency = 1
-        tabIcon.Position = UDim2.new(0, 15, 0, 0)
-        tabIcon.Size = UDim2.new(0, 27, 1, 0)
+		tabIcon.Position = UDim2.new(0, 11, 0, 0)
+		tabIcon.Size = UDim2.new(0, 27, 1, 0)
         tabIcon.Font = Enum.Font.GothamBold
-        tabIcon.TextSize = 20
+		tabIcon.TextSize = 18
         tabIcon.TextColor3 = getgenv().UIColor["GUI Text Color"]
         tabIcon.Text = iconByPage[Page_Name] or "◈"
 		TabTitle.TextColor3 = Color3.fromRGB(230, 230, 230)
-		TabTitle.TextSize = 15
+		TabTitle.TextSize = 14
 		TabTitle.TextXAlignment = Enum.TextXAlignment.Left
 		TabTitle.TextColor3 = getgenv().UIColor["GUI Text Color"]
 		PageButton.Name = "PageButton"
@@ -2512,11 +2514,11 @@ function Library:CreateWindow(Setting)
 		PageTitle.Parent = PageContainer
 		PageTitle.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 		PageTitle.BackgroundTransparency = 1.000
-		PageTitle.Position = UDim2.new(0, 4, 0, 8)
-		PageTitle.Size = UDim2.new(1, -12, 0, 62)
+		PageTitle.Position = UDim2.new(0, 18, 0, 12)
+		PageTitle.Size = UDim2.new(1, -30, 0, 48)
 		PageTitle.Font = Enum.Font.GothamBold
 		PageTitle.Text = displayNames[Page_Title] or Page_Title
-		PageTitle.TextSize = 36
+		PageTitle.TextSize = 30
 		PageTitle.TextXAlignment = Enum.TextXAlignment.Left
 		PageTitle.TextColor3 = getgenv().UIColor["GUI Text Color"]
 		PageList.Name = "PageList"
@@ -2526,8 +2528,8 @@ function Library:CreateWindow(Setting)
 		PageList.BackgroundTransparency = 1.000
 		PageList.BorderColor3 = Color3.fromRGB(20, 20, 20)
 		PageList.BorderSizePixel = 0
-		PageList.Position = UDim2.new(0, 4, 0, 76)
-		PageList.Size = UDim2.new(1, -14, 1, -82)
+		PageList.Position = UDim2.new(0, 18, 0, 70)
+		PageList.Size = UDim2.new(1, -30, 1, -78)
 		PageList.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
 		PageList.ScrollBarThickness = 5
 		PageList.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
@@ -2538,7 +2540,7 @@ function Library:CreateWindow(Setting)
 		Pagelistlayout.Name = "Pagelistlayout"
 		Pagelistlayout.Parent = PageList
 		Pagelistlayout.SortOrder = Enum.SortOrder.LayoutOrder
-		Pagelistlayout.Padding = UDim.new(0, 9)
+		Pagelistlayout.Padding = UDim.new(0, 10)
 		local function updatePageCanvas()
 			PageList.CanvasSize = UDim2.new(0, 0, 0, Pagelistlayout.AbsoluteContentSize.Y + 36)
 		end
@@ -2648,7 +2650,7 @@ function Library:CreateWindow(Setting)
                 local tabFrame = tab:FindFirstChild("Frame")
                 if tabFrame then
                     TweenService:Create(tabFrame, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
-                        BackgroundTransparency = tab.Name == Page_Name .. "_Control" and 0.76 or 1,
+						BackgroundTransparency = tab.Name == Page_Name .. "_Control" and 0.08 or 1,
                     }):Play()
                 end
             end
@@ -2681,30 +2683,30 @@ function Library:CreateWindow(Setting)
 			local SectionList = Instance.new("UIListLayout")
 			Section.Name = Section_Name .. "_Dot"
 			Section.Parent = PageList
-			Section.Size = UDim2.new(1, -5, 0, 30)
-			Section.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-			Section.BackgroundTransparency = 0.18
+			Section.Size = UDim2.new(1, -4, 0, 34)
+			Section.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
+			Section.BackgroundTransparency = 0.04
 			Section.ClipsDescendants = true
 			local sectionStroke = Instance.new("UIStroke", Section)
-			sectionStroke.Color = Color3.fromRGB(101, 120, 133)
+			sectionStroke.Color = getgenv().UIColor["Border Color"]
 			sectionStroke.Thickness = 1
 			local sectionGradient = Instance.new("UIGradient", Section)
 			sectionGradient.Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromRGB(57, 68, 78)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(65, 76, 86)),
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(38, 32, 57)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(51, 42, 72)),
 			})
 			sectionGradient.Rotation = 90
 			sectionGradient.Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 0.05),
 				NumberSequenceKeypoint.new(1, 0.15),
 			})
-			UICorner.CornerRadius = UDim.new(0, 4)
+			UICorner.CornerRadius = UDim.new(0, 9)
 			UICorner.Parent = Section
 			Topsec.Name = "Topsec"
 			Topsec.Parent = Section
 			Topsec.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 			Topsec.BackgroundTransparency = 1.000
-			Topsec.Size = UDim2.new(1, 0, 0, 30)
+			Topsec.Size = UDim2.new(1, 0, 0, 34)
 			Sectiontitle.Name = "Sectiontitle"
 			Sectiontitle.Parent = Topsec
 			Sectiontitle.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
@@ -2712,8 +2714,8 @@ function Library:CreateWindow(Setting)
 			Sectiontitle.Size = UDim2.new(1, 0, 1, 0)
 			Sectiontitle.Font = Enum.Font.GothamBold
 			Sectiontitle.Text = Section_Name
-			Sectiontitle.TextSize = 17
-			Sectiontitle.Position = UDim2.new(0, 15, 0, 0)
+			Sectiontitle.TextSize = 15
+			Sectiontitle.Position = UDim2.new(0, 16, 0, 0)
 			Sectiontitle.Size = UDim2.new(1, -30, 1, 0)
 			Sectiontitle.TextXAlignment = Enum.TextXAlignment.Left
 			Sectiontitle.TextColor3 = getgenv().UIColor["Section Text Color"]
