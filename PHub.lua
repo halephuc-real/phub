@@ -1740,7 +1740,7 @@ local T1UIColor = {
 	["Tween Animation 1 Speed"] = DisableAnimation and 0 or 0.25,
 	["Tween Animation 2 Speed"] = DisableAnimation and 0 or 0.5,
 	["Tween Animation 3 Speed"] = DisableAnimation and 0 or 0.1,
-	["Text Stroke Transparency"] = 0.5,
+	["Text Stroke Transparency"] = 1,
 }
 getgenv().UIColor = T1UIColor
 getgenv().AllControls = {}
@@ -2081,13 +2081,13 @@ function Library:CreateWindow(Setting)
 	Main.BackgroundTransparency = 1.000
 	Main.Position = UDim2.new(0.5, 0, 0.5, 0)
 	Main.AnchorPoint = Vector2.new(0.5, 0.5)
-	Main.Size = UDim2.new(0, 820, 0, 600)
+	Main.Size = UDim2.new(0, 760, 0, 520)
 	local viewportScale = Instance.new("UIScale")
 	viewportScale.Parent = Main
 	local function fitViewport()
 		local camera = workspace.CurrentCamera
-		local size = camera and camera.ViewportSize or Vector2.new(820, 600)
-		viewportScale.Scale = math.clamp(math.min(0.92, (size.X - 8) / 820, (size.Y - 8) / 600), 0.45, 0.92)
+		local size = camera and camera.ViewportSize or Vector2.new(760, 520)
+		viewportScale.Scale = math.clamp(math.min(0.94, (size.X - 8) / 760, (size.Y - 8) / 520), 0.45, 0.94)
 	end
 	fitViewport()
 	if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitViewport) end
@@ -2135,8 +2135,8 @@ function Library:CreateWindow(Setting)
 	Concacontainer.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	Concacontainer.BackgroundTransparency = 1.000
 	Concacontainer.ClipsDescendants = true
-	Concacontainer.Position = UDim2.new(0, 0, 0, 70)
-	Concacontainer.Size = UDim2.new(1, 0, 1, -70)
+	Concacontainer.Position = UDim2.new(0, 0, 0, 56)
+	Concacontainer.Size = UDim2.new(1, 0, 1, -56)
 	Concacmain.Name = "Concacmain"
 	Concacmain.Parent = Concacontainer
 	Concacmain.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -2147,7 +2147,7 @@ function Library:CreateWindow(Setting)
 	TopMain.Parent = MainContainer
 	TopMain.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	TopMain.BackgroundTransparency = 1.000
-	TopMain.Size = UDim2.new(1, 0, 0, 70)
+	TopMain.Size = UDim2.new(1, 0, 0, 56)
 	local TopStroke = Instance.new("Frame", TopMain)
 	TopStroke.Name = "TopStroke"
 	TopStroke.BackgroundColor3 = getgenv().UIColor["Border Color"]
@@ -2159,8 +2159,8 @@ function Library:CreateWindow(Setting)
 	Ruafimg.Parent = TopMain
 	Ruafimg.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	Ruafimg.BackgroundTransparency = 1.000
-	Ruafimg.Position = UDim2.new(0, 22, 0.5, -15)
-	Ruafimg.Size = UDim2.new(0, 30, 0, 30)
+	Ruafimg.Position = UDim2.new(0, 18, 0.5, -12)
+	Ruafimg.Size = UDim2.new(0, 24, 0, 24)
 	Ruafimg.Image = getgenv().UIColor["Logo Image"]
 	Ruafimg.ScaleType = Enum.ScaleType.Crop
 	Instance.new("UICorner", Ruafimg).CornerRadius = UDim.new(1, 0)
@@ -2168,11 +2168,11 @@ function Library:CreateWindow(Setting)
 	TextLabelMain.Parent = TopMain
 	TextLabelMain.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 	TextLabelMain.BackgroundTransparency = 1.000
-	TextLabelMain.Position = UDim2.new(0, 62, 0, 0)
-	TextLabelMain.Size = UDim2.new(1, -180, 1, 0)
+	TextLabelMain.Position = UDim2.new(0, 50, 0, 0)
+	TextLabelMain.Size = UDim2.new(1, -170, 1, 0)
 	TextLabelMain.Font = Enum.Font.GothamBold
 	TextLabelMain.RichText = true
-	TextLabelMain.TextSize = 18
+	TextLabelMain.TextSize = 16
 	TextLabelMain.TextWrapped = true
 	TextLabelMain.TextXAlignment = Enum.TextXAlignment.Left
 	TextLabelMain.TextColor3 = getgenv().UIColor["GUI Text Color"]
@@ -2186,13 +2186,12 @@ function Library:CreateWindow(Setting)
         button.Parent = TopMain
         button.AnchorPoint = Vector2.new(1, 0.5)
         button.Position = UDim2.new(1, rightOffset, 0.5, 0)
-		button.Size = UDim2.new(0, 42, 0, 40)
+		button.Size = UDim2.new(0, 34, 0, 30)
 		button.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
-		button.BackgroundTransparency = 0.15
-		Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+		button.BackgroundTransparency = 1
 		button.Font = Enum.Font.GothamBold
         button.Text = symbol
-		button.TextSize = 18
+		button.TextSize = 17
         button.TextColor3 = getgenv().UIColor["GUI Text Color"]
         button.MouseButton1Click:Connect(onClick)
     end
@@ -2207,7 +2206,7 @@ function Library:CreateWindow(Setting)
 	PageControl.Name = "Background1"
 	PageControl.Parent = Concacmain
 	PageControl.Position = UDim2.new(0, 0, 0, 0)
-	PageControl.Size = UDim2.new(0.29, 0, 1, 0)
+	PageControl.Size = UDim2.new(0.26, 0, 1, 0)
 	PageControl.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
 	PageControl.BackgroundTransparency = 0.02
 	local pageControlStroke = Instance.new("UIStroke", PageControl)
@@ -2233,8 +2232,8 @@ function Library:CreateWindow(Setting)
 	ControlList.BackgroundTransparency = 1.000
 	ControlList.BorderColor3 = Color3.fromRGB(20, 20, 20)
 	ControlList.BorderSizePixel = 0
-	ControlList.Position = UDim2.new(0, 14, 0, 22)
-	ControlList.Size = UDim2.new(1, -20, 1, -34)
+	ControlList.Position = UDim2.new(0, 10, 0, 48)
+	ControlList.Size = UDim2.new(1, -16, 1, -58)
 	ControlList.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
 	ControlList.CanvasSize = UDim2.new(0, 0, 0, 0)
 	ControlList.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -2244,7 +2243,7 @@ function Library:CreateWindow(Setting)
 	ControlList.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
 	UIListLayout.Parent = ControlList
 	UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	UIListLayout.Padding = UDim.new(0, 6)
+	UIListLayout.Padding = UDim.new(0, 4)
 	ControlTitle.Name = "GUITextColor"
 	ControlTitle.Parent = PageControl
 	ControlTitle.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
@@ -2252,8 +2251,8 @@ function Library:CreateWindow(Setting)
 	ControlTitle.Position = UDim2.new(0, 5, 0, 0)
 	ControlTitle.Size = UDim2.new(1, 0, 0, 25)
 	ControlTitle.Font = Enum.Font.GothamBold
-	ControlTitle.Text = ""
-	ControlTitle.TextSize = 14.000
+	ControlTitle.Text = "PHUB  /  MENU"
+	ControlTitle.TextSize = 11
 	ControlTitle.TextXAlignment = Enum.TextXAlignment.Left
 	ControlTitle.TextColor3 = getgenv().UIColor["GUI Text Color"]
 	local PageSearch = Instance.new("Frame")
@@ -2263,11 +2262,11 @@ function Library:CreateWindow(Setting)
 	local SearchBox = Instance.new("TextBox")
 	PageSearch.Name = "PageSearch"
 	PageSearch.Parent = PageControl
-	PageSearch.Visible = false
-	PageSearch.AnchorPoint = Vector2.new(1, 0)
+	PageSearch.Visible = true
+	PageSearch.AnchorPoint = Vector2.new(0, 0)
 	PageSearch.BackgroundColor3 = Color3.fromRGB(57, 68, 78)
-	PageSearch.Position = UDim2.new(1, -15, 0, 5)
-	PageSearch.Size = UDim2.new(1, -30, 0, 28)
+	PageSearch.Position = UDim2.new(0, 10, 0, 12)
+	PageSearch.Size = UDim2.new(1, -20, 0, 28)
 	PageSearch.ClipsDescendants = true
 	PageSearchCorner.Parent = PageSearch
 	PageSearchCorner.CornerRadius = UDim.new(0, 4)
@@ -2305,8 +2304,8 @@ function Library:CreateWindow(Setting)
 	MainPage.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 	MainPage.BackgroundTransparency = 1.000
 	MainPage.ClipsDescendants = true
-	MainPage.Position = UDim2.new(0.29, 0, 0, 0)
-	MainPage.Size = UDim2.new(0.71, -12, 1, 0)
+	MainPage.Position = UDim2.new(0.26, 0, 0, 0)
+	MainPage.Size = UDim2.new(0.74, -10, 1, 0)
 	UIPage.Name = "UIPage"
 	UIPage.Parent = MainPage
 	UIPage.FillDirection = Enum.FillDirection.Vertical
@@ -2416,7 +2415,7 @@ function Library:CreateWindow(Setting)
 		PageName.Parent = ControlList
 		PageName.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 		PageName.BackgroundTransparency = 1.000
-		PageName.Size = UDim2.new(1, -8, 0, 44)
+		PageName.Size = UDim2.new(1, -8, 0, 38)
 		PageName.LayoutOrder = LayoutOrderBut
 		Frame.Parent = PageName
 		Frame.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
@@ -2515,10 +2514,10 @@ function Library:CreateWindow(Setting)
 		PageTitle.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 		PageTitle.BackgroundTransparency = 1.000
 		PageTitle.Position = UDim2.new(0, 18, 0, 12)
-		PageTitle.Size = UDim2.new(1, -30, 0, 48)
+		PageTitle.Size = UDim2.new(1, -30, 0, 42)
 		PageTitle.Font = Enum.Font.GothamBold
 		PageTitle.Text = displayNames[Page_Title] or Page_Title
-		PageTitle.TextSize = 30
+		PageTitle.TextSize = 26
 		PageTitle.TextXAlignment = Enum.TextXAlignment.Left
 		PageTitle.TextColor3 = getgenv().UIColor["GUI Text Color"]
 		PageList.Name = "PageList"
@@ -2528,8 +2527,8 @@ function Library:CreateWindow(Setting)
 		PageList.BackgroundTransparency = 1.000
 		PageList.BorderColor3 = Color3.fromRGB(20, 20, 20)
 		PageList.BorderSizePixel = 0
-		PageList.Position = UDim2.new(0, 18, 0, 70)
-		PageList.Size = UDim2.new(1, -30, 1, -78)
+		PageList.Position = UDim2.new(0, 18, 0, 60)
+		PageList.Size = UDim2.new(1, -30, 1, -68)
 		PageList.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
 		PageList.ScrollBarThickness = 5
 		PageList.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
@@ -2683,7 +2682,7 @@ function Library:CreateWindow(Setting)
 			local SectionList = Instance.new("UIListLayout")
 			Section.Name = Section_Name .. "_Dot"
 			Section.Parent = PageList
-			Section.Size = UDim2.new(1, -4, 0, 34)
+			Section.Size = UDim2.new(1, -4, 0, 30)
 			Section.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
 			Section.BackgroundTransparency = 0.04
 			Section.ClipsDescendants = true
@@ -2706,7 +2705,7 @@ function Library:CreateWindow(Setting)
 			Topsec.Parent = Section
 			Topsec.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 			Topsec.BackgroundTransparency = 1.000
-			Topsec.Size = UDim2.new(1, 0, 0, 34)
+			Topsec.Size = UDim2.new(1, 0, 0, 30)
 			Sectiontitle.Name = "Sectiontitle"
 			Sectiontitle.Parent = Topsec
 			Sectiontitle.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
@@ -2714,7 +2713,7 @@ function Library:CreateWindow(Setting)
 			Sectiontitle.Size = UDim2.new(1, 0, 1, 0)
 			Sectiontitle.Font = Enum.Font.GothamBold
 			Sectiontitle.Text = Section_Name
-			Sectiontitle.TextSize = 15
+			Sectiontitle.TextSize = 14
 			Sectiontitle.Position = UDim2.new(0, 16, 0, 0)
 			Sectiontitle.Size = UDim2.new(1, -30, 1, 0)
 			Sectiontitle.TextXAlignment = Enum.TextXAlignment.Left
@@ -2867,7 +2866,7 @@ function Library:CreateWindow(Setting)
 				TogFrame1.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
 				TogFrame1.BackgroundTransparency = 1.000
 				TogFrame1.Position = UDim2.new(0.5, 0, 0.5, 0)
-				TogFrame1.Size = UDim2.new(1, -10, 0, 64)
+				TogFrame1.Size = UDim2.new(1, -10, 0, 56)
 				TogFrame1.AutomaticSize = Enum.AutomaticSize.Y
 				checkbox.Name = "checkbox"
 				checkbox.Parent = TogFrame1
@@ -2918,7 +2917,7 @@ function Library:CreateWindow(Setting)
 				ToggleTitle.Size = UDim2.new(1, -110, 0, 24)
 				ToggleTitle.Font = Enum.Font.Gotham
 				ToggleTitle.Text = Title
-				ToggleTitle.TextSize = 17
+				ToggleTitle.TextSize = 15
 				ToggleTitle.TextXAlignment = Enum.TextXAlignment.Left
 				ToggleTitle.TextYAlignment = Enum.TextYAlignment.Center
 				ToggleTitle.RichText = true
@@ -3765,7 +3764,7 @@ function Library:CreateWindow(Setting)
 							SampleItemTitle.Text = tostring(i)
 							SampleItemTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 							SampleItemTitle.TextSize = 14.000
-							SampleItemTitle.TextStrokeTransparency = 0.500
+							SampleItemTitle.TextStrokeTransparency = 1
 							SampleItemTitle.TextXAlignment = Enum.TextXAlignment.Left
 							SampleItemCheck.Name = "SampleItemCheck"
 							SampleItemCheck.Parent = SampleItemBG
@@ -4080,7 +4079,7 @@ function Library:CreateWindow(Setting)
 								SampleItemTitle.Text = v
 								SampleItemTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 								SampleItemTitle.TextSize = 14.000
-								SampleItemTitle.TextStrokeTransparency = 0.500
+								SampleItemTitle.TextStrokeTransparency = 1
 								SampleItemTitle.TextXAlignment = Enum.TextXAlignment.Left
 								SampleItemCheck.Name = "SampleItemCheck"
 								SampleItemCheck.Parent = SampleItemBG
@@ -21474,7 +21473,7 @@ EspPly = function()
 						TextLabel.Size = UDim2.new(1, 0, 1, 0)
 						TextLabel.TextYAlignment = "Top"
 						TextLabel.BackgroundTransparency = 1
-						TextLabel.TextStrokeTransparency = 0.5
+						TextLabel.TextStrokeTransparency = 1
 						if v1.Team == Team then
 							TextLabel.TextColor3 = Color3.new(0, 0, 254)
 						else
@@ -21510,7 +21509,7 @@ LocationEsp = function()
 						TextLabel.Size = UDim2.new(1, 0, 1, 0)
 						TextLabel.TextYAlignment = "Top"
 						TextLabel.BackgroundTransparency = 1
-						TextLabel.TextStrokeTransparency = 0.5
+						TextLabel.TextStrokeTransparency = 1
 						TextLabel.TextColor3 = Color3.fromRGB(98, 252, 252)
 						TextLabel.Text = v1.Name .. "   \n" .. v1177((LocalPlayer.Character.Head.Position - v1.Position).Magnitude / 3) .. " M"
 					end
@@ -21543,7 +21542,7 @@ DevEsp = function()
 						TextLabel.Size = UDim2.new(1, 0, 1, 0)
 						TextLabel.TextYAlignment = "Top"
 						TextLabel.BackgroundTransparency = 1
-						TextLabel.TextStrokeTransparency = 0.5
+						TextLabel.TextStrokeTransparency = 1
 						TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 						TextLabel.Text = v1.Name .. " \n" .. v1177((LocalPlayer.Character.Head.Position - v1.Handle.Position).Magnitude / 3) .. " M"
 					end
@@ -21575,7 +21574,7 @@ flowerEsp = function()
 						TextLabel.Size = UDim2.new(1, 0, 1, 0)
 						TextLabel.TextYAlignment = "Top"
 						TextLabel.BackgroundTransparency = 1
-						TextLabel.TextStrokeTransparency = 0.5
+						TextLabel.TextStrokeTransparency = 1
 						TextLabel.TextColor3 = Color3.fromRGB(88, 214, 252)
 						if child.Name == "Flower1" then
 							TextLabel.Text = "Blue Flower" .. " \n" .. v1177((LocalPlayer.Character.Head.Position - child.Position).Magnitude / 3) .. " M"
@@ -21611,7 +21610,7 @@ EventIslandEsp = function()
 						TextLabel.Size = UDim2.new(1, 0, 1, 0)
 						TextLabel.TextYAlignment = "Top"
 						TextLabel.BackgroundTransparency = 1
-						TextLabel.TextStrokeTransparency = 0.5
+						TextLabel.TextStrokeTransparency = 1
 						TextLabel.TextColor3 = Color3.fromRGB(80, 245, 245)
 						TextLabel.Text = child.Name .. "   \n" .. v1177((LocalPlayer.Character.Head.Position - child.Position).Magnitude / 3) .. " M"
 					end
@@ -21644,7 +21643,7 @@ gearEsp = function()
 						TextLabel.Size = UDim2.new(1, 0, 1, 0)
 						TextLabel.TextYAlignment = "Top"
 						TextLabel.BackgroundTransparency = 1
-						TextLabel.TextStrokeTransparency = 0.5
+						TextLabel.TextStrokeTransparency = 1
 						TextLabel.TextColor3 = Color3.fromRGB(80, 245, 245)
 						TextLabel.Text = "Gear" .. "   \n" .. v1177((LocalPlayer.Character.Head.Position - descendant.Position).Magnitude / 3) .. " M"
 					end
@@ -21685,7 +21684,7 @@ AdvanFruitEsp = function()
 						TextLabel.Size = UDim2.new(1, 0, 1, 0)
 						TextLabel.TextYAlignment = "Top"
 						TextLabel.BackgroundTransparency = 1
-						TextLabel.TextStrokeTransparency = 0.5
+						TextLabel.TextStrokeTransparency = 1
 						TextLabel.TextColor3 = Color3.fromRGB(80, 245, 245)
 						TextLabel.Text = child.Name .. "   \n" .. v1177((LocalPlayer.Character.Head.Position - child.HumanoidRootPart.Position).Magnitude / 3) .. " M"
 					end
@@ -21726,7 +21725,7 @@ HakiClorEsp = function()
 						TextLabel.Size = UDim2.new(1, 0, 1, 0)
 						TextLabel.TextYAlignment = "Top"
 						TextLabel.BackgroundTransparency = 1
-						TextLabel.TextStrokeTransparency = 0.5
+						TextLabel.TextStrokeTransparency = 1
 						TextLabel.TextColor3 = Color3.fromRGB(80, 245, 245)
 						TextLabel.Text = child.Name .. "   \n" .. v1177((LocalPlayer.Character.Head.Position - child.HumanoidRootPart.Position).Magnitude / 3) .. " M"
 					end
@@ -21767,7 +21766,7 @@ LegenSword = function()
 						TextLabel.Size = UDim2.new(1, 0, 1, 0)
 						TextLabel.TextYAlignment = "Top"
 						TextLabel.BackgroundTransparency = 1
-						TextLabel.TextStrokeTransparency = 0.5
+						TextLabel.TextStrokeTransparency = 1
 						TextLabel.TextColor3 = Color3.fromRGB(80, 245, 245)
 						TextLabel.Text = child.Name .. "   \n" .. v1177((LocalPlayer.Character.Head.Position - child.HumanoidRootPart.Position).Magnitude / 3) .. " M"
 					end
@@ -21806,7 +21805,7 @@ do
 						TextLabel.Size = UDim2.new(1, 0, 1, 0)
 						TextLabel.TextYAlignment = Enum.TextYAlignment.Top
 						TextLabel.BackgroundTransparency = 1
-						TextLabel.TextStrokeTransparency = 0.5
+						TextLabel.TextStrokeTransparency = 1
 						TextLabel.TextColor3 = Color3.fromRGB(80, 245, 245)
 						TextLabel.Parent = BillboardGui
 					end
@@ -21859,7 +21858,7 @@ berriesEsp = function()
 							TextLabel.Size = UDim2.new(1, 0, 1, 0)
 							TextLabel.TextYAlignment = Enum.TextYAlignment.Top
 							TextLabel.BackgroundTransparency = 1
-							TextLabel.TextStrokeTransparency = 0.5
+							TextLabel.TextStrokeTransparency = 1
 							TextLabel.TextColor3 = Color3.fromRGB(80, 245, 245)
 						end
 						local NameEsp = Part2:FindFirstChild("NameEsp")
