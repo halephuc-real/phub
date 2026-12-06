@@ -625,29 +625,29 @@ end
             local flag5 = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
             local tbl = {Target = "rbxassetid://10734977012", Shield = "rbxassetid://10734951847", Cpu = "rbxassetid://10709813383", Crown = "rbxassetid://10709818626", Coins = "rbxassetid://10709811110", Gem = "rbxassetid://10723396000", Swords = "rbxassetid://10734975692", ChevronDown = "rbxassetid://10709790948", Minus = "rbxassetid://10734896206"}
             local tbl7 = {
-              IslandBg = Color3.fromRGB(16, 23, 36),
-              DashboardBg = Color3.fromRGB(16, 23, 36),
-              DeckBg = Color3.fromRGB(255, 255, 255),
-              CardGlow = Color3.fromRGB(220, 238, 255),
-              BorderGlass = Color3.fromRGB(165, 195, 235),
+              IslandBg = Color3.fromRGB(9, 16, 30),
+              DashboardBg = Color3.fromRGB(9, 16, 30),
+              DeckBg = Color3.fromRGB(35, 55, 82),
+              CardGlow = Color3.fromRGB(96, 205, 255),
+              BorderGlass = Color3.fromRGB(90, 180, 255),
               GlassSpecular = Color3.fromRGB(255, 255, 255),
-              ChampagneGold = Color3.fromRGB(255, 219, 102),
-              GoldDark = Color3.fromRGB(218, 165, 45),
-              EmeraldMint = Color3.fromRGB(72, 235, 168),
-              AmberGold = Color3.fromRGB(255, 204, 77),
-              VividPurple = Color3.fromRGB(192, 148, 255),
-              CrystalCyan = Color3.fromRGB(102, 214, 255),
+              ChampagneGold = Color3.fromRGB(255, 220, 125),
+              GoldDark = Color3.fromRGB(210, 151, 46),
+              EmeraldMint = Color3.fromRGB(69, 232, 172),
+              AmberGold = Color3.fromRGB(255, 190, 83),
+              VividPurple = Color3.fromRGB(181, 137, 255),
+              CrystalCyan = Color3.fromRGB(83, 211, 255),
               TextPure = Color3.fromRGB(248, 251, 255),
-              TextSub = Color3.fromRGB(220, 230, 244),
-              TextDim = Color3.fromRGB(156, 174, 198),
+              TextSub = Color3.fromRGB(205, 220, 240),
+              TextDim = Color3.fromRGB(139, 162, 193),
               ErrorRed = Color3.fromRGB(255, 102, 128),
               FontTitle = Enum.Font.GothamBold,
               FontBody = Enum.Font.GothamMedium,
               FontNumbers = Enum.Font.GothamBold,
-              SpringExpand = TweenInfo.new(0.46, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-              SpringCollapse = TweenInfo.new(0.36, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut),
-              SpringBouncy = TweenInfo.new(0.34, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-              Quick = TweenInfo.new(0.2, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+              SpringExpand = TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+              SpringCollapse = TweenInfo.new(0.30, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut),
+              SpringBouncy = TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+              Quick = TweenInfo.new(0.16, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
             }
             local state = {IsOpen = false, ActiveTweens = setmetatable({}, {__mode = "k"}), Labels = {}, CurrentIslandTask = "", IslandTransitionId = 0, LastIslandTransitionAt = 0}
             local tbl8 = {Instances = {}}
@@ -976,15 +976,15 @@ end
               Parent = GlassBody,
               Rotation = 100,
               Color = ColorSequence.new({
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(44, 62, 94)),
-                ColorSequenceKeypoint.new(0.4, Color3.fromRGB(19, 28, 45)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(11, 17, 30))
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 65, 103)),
+                ColorSequenceKeypoint.new(0.4, Color3.fromRGB(12, 27, 48)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(7, 12, 24))
               })
             })
             applyGlassStroke(GlassBody, 1.45, tbl7.CrystalCyan, 0.10, 0.55, 0.28, 42)
-            local CausticGlowA = fn24("Frame", {Parent = GlassBody, Position = UDim2.new(0, -70, 0, -60), Size = UDim2.new(0, 300, 0, 180), BackgroundColor3 = Color3.fromRGB(120, 212, 255), BackgroundTransparency = 0.91, BorderSizePixel = 0, ZIndex = 50, (fn24("UICorner", {CornerRadius = UDim.new(1, 0)}))})
+            local CausticGlowA = fn24("Frame", {Parent = GlassBody, Position = UDim2.new(0, -70, 0, -60), Size = UDim2.new(0, 300, 0, 180), BackgroundColor3 = Color3.fromRGB(76, 193, 255), BackgroundTransparency = 0.88, BorderSizePixel = 0, ZIndex = 50, (fn24("UICorner", {CornerRadius = UDim.new(1, 0)}))})
             fn24("UIGradient", {Parent = CausticGlowA, Rotation = 35, Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1)})})
-            local CausticGlowB = fn24("Frame", {Parent = GlassBody, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 70, 1, 60), Size = UDim2.new(0, 280, 0, 170), BackgroundColor3 = Color3.fromRGB(184, 152, 255), BackgroundTransparency = 0.93, BorderSizePixel = 0, ZIndex = 50, (fn24("UICorner", {CornerRadius = UDim.new(1, 0)}))})
+            local CausticGlowB = fn24("Frame", {Parent = GlassBody, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 70, 1, 60), Size = UDim2.new(0, 280, 0, 170), BackgroundColor3 = Color3.fromRGB(161, 113, 255), BackgroundTransparency = 0.90, BorderSizePixel = 0, ZIndex = 50, (fn24("UICorner", {CornerRadius = UDim.new(1, 0)}))})
             fn24("UIGradient", {Parent = CausticGlowB, Rotation = 215, Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1)})})
 
             local Frame4 = fn24("Frame", {Parent = GlassBody, Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = 51})
@@ -1134,14 +1134,14 @@ end
                 Parent = card,
                 Rotation = 90,
                 Color = ColorSequence.new({
-                  ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-                  ColorSequenceKeypoint.new(0.45, Color3.fromRGB(220, 236, 255)),
-                  ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 185, 225))
+                  ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 112, 156)),
+                  ColorSequenceKeypoint.new(0.45, Color3.fromRGB(35, 67, 105)),
+                  ColorSequenceKeypoint.new(1, Color3.fromRGB(18, 34, 60))
                 }),
                 Transparency = NumberSequence.new({
-                  NumberSequenceKeypoint.new(0, 0.08),
-                  NumberSequenceKeypoint.new(0.45, 0.46),
-                  NumberSequenceKeypoint.new(1, 0.72)
+                  NumberSequenceKeypoint.new(0, 0.12),
+                  NumberSequenceKeypoint.new(0.45, 0.28),
+                  NumberSequenceKeypoint.new(1, 0.52)
                 })
               })
               applyGlassStroke(card, 1.1, arg5, 0.24, 0.66, 0.44, 45)
